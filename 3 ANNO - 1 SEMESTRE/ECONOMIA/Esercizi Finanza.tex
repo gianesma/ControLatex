@@ -6380,3 +6380,230 @@ il guadagno desiderato; la domanda chiede di calcolare
 il capitale necessario per ottenerlo.
 
 \newpage
+\section{Esercitazione AHP: calcolo dei pesi e verifica della consistenza}
+
+\subsection*{Traccia ricostruita dal foglio Excel}
+
+\noindent Vogliamo capire quale criterio conta di più quando valutiamo
+un investimento. I criteri sono \textbf{redditività} ($R$),
+\textbf{investimento iniziale} ($I$) e \textbf{tempo} ($T$).
+In questa esercitazione dobbiamo assegnare un peso ai criteri.
+
+\noindent Di partenza conosciamo tre giudizi di importanza:
+\begin{itemize}
+    \item Redditività rispetto a investimento iniziale: $2$.
+    \item Redditività rispetto a tempo: $5$.
+    \item Investimento iniziale rispetto a tempo: $3$.
+\end{itemize}
+
+\noindent Ci sono inoltre tre dati per i controlli: la tolleranza
+sui pesi è $\varepsilon=0{,}01$, l'indice di riferimento è
+$RI_3=0{,}58$ e la soglia di consistenza è il $5\%$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{../images/ahp_traccia_pesi.png}
+    \caption{Dati di partenza e matrice dei confronti dell'esercitazione.}
+    %\label{fig:ahp_traccia_pesi}
+\end{figure}
+
+\noindent \textbf{Che cosa dobbiamo trovare?} Prima i tre pesi,
+cioè le percentuali di importanza dei criteri. Poi dobbiamo
+controllare se quei pesi si stabilizzano e se i giudizi di
+partenza sono abbastanza coerenti tra loro.
+
+\subsection*{Richiamo veloce di teoria}
+
+\noindent Come già visto, nell'AHP la casella $a_{ij}$ confronta
+il criterio della \textbf{riga} $i$ con quello della
+\textbf{colonna} $j$. Il confronto con se stessi vale $1$.
+Se invertiamo il confronto, prendiamo il reciproco:
+\[
+    a_{ii}=1,\qquad a_{ji}=\frac{1}{a_{ij}}.
+\]
+\noindent I pesi finali sommano a $1$, cioè al $100\%$.
+Il rapporto di consistenza $CR$ serve a controllare i giudizi.
+
+\subsection*{1. Dai giudizi alla matrice}
+
+\noindent Mettiamo i criteri nell'ordine $R,I,T$ sia sulle righe
+sia sulle colonne. Scriviamo $2$ nella casella riga $R$, colonna $I$.
+Nella casella opposta scriviamo $1/2$. Con $5$ e $3$ facciamo
+lo stesso. Si ottiene:
+\[
+    A=\begin{pmatrix}
+        1   & 2   & 5 \\
+        1/2 & 1   & 3 \\
+        1/5 & 1/3 & 1
+    \end{pmatrix}.
+\]
+\noindent Il giudizio $2$ riguarda l'importanza relativa dei criteri.
+Da solo non dice ancora quanto pesa la redditività sul totale.
+
+\subsection*{2. Prima stima dei pesi}
+
+\noindent Sommiamo ogni colonna di $A$:
+\begin{align*}
+    s_R &= 1+\frac12+\frac15=\frac{17}{10},\\
+    s_I &= 2+1+\frac13=\frac{10}{3},\\
+    s_T &= 5+3+1=9.
+\end{align*}
+
+\noindent Dividiamo ogni casella per il totale della sua colonna.
+Per esempio, il $2$ della prima riga e seconda colonna diventa
+$2/(10/3)=3/5$. La nuova matrice è:
+\[
+    N=\begin{pmatrix}
+        10/17 & 3/5  & 5/9 \\
+        5/17  & 3/10 & 1/3 \\
+        2/17  & 1/10 & 1/9
+    \end{pmatrix}.
+\]
+
+\noindent Ogni colonna di $N$ ha somma $1$. Per stimare ciascun
+peso facciamo la media della sua riga. Per esempio, prendiamo
+i tre numeri della riga della redditività e dividiamo la loro
+somma per $3$:
+\begin{align*}
+    w_R^{(0)} &= \frac{10/17+3/5+5/9}{3} \approx 58{,}13\%,\\
+    w_I^{(0)} &= \frac{5/17+3/10+1/3}{3} \approx 30{,}92\%,\\
+    w_T^{(0)} &= \frac{2/17+1/10+1/9}{3} \approx 10{,}96\%.
+\end{align*}
+\noindent Nel foglio la somma di riga si chiama \textbf{fattore
+di dominanza}. I pesi mostrati sono arrotondati a due decimali,
+perciò in tabella possono sommare al $100{,}01\%$.
+
+\subsection*{3. Affiniamo la stima con $A^2$ e $A^4$}
+
+\noindent Ripartiamo dalla matrice originale $A$. Il foglio calcola
+$A^2=A\cdot A$. Per ottenere una casella del prodotto prendiamo
+una riga della prima matrice e una colonna della seconda.
+Moltiplichiamo le coppie e sommiamo. Per la prima casella:
+\[
+    (A^2)_{11}
+    =1\cdot1+2\cdot\frac12+5\cdot\frac15=3.
+\]
+\noindent Ripetiamo per tutte le caselle e otteniamo:
+\[
+    A^2=\begin{pmatrix}
+        3     & 17/3  & 16 \\
+        8/5   & 3     & 17/2 \\
+        17/30 & 16/15 & 3
+    \end{pmatrix}.
+\]
+
+\noindent Sommiamo le righe. I tre totali sono circa $24{,}67$,
+$13{,}10$ e $4{,}63$. Il totale di tutte le caselle è $42{,}40$.
+Il peso è la parte di quel totale che appartiene alla riga:
+\[
+    w_R^{[2]}
+    =\frac{3+17/3+16}{42{,}40}
+    \approx58{,}18\%.
+\]
+
+\noindent Per il secondo passaggio moltiplichiamo $A^2$ per se stessa.
+Così troviamo $A^4$. Per esempio, incrociando la prima riga
+e la prima colonna di $A^2$:
+\[
+    (A^4)_{11}
+    =3\cdot3+\frac{17}{3}\cdot\frac85+16\cdot\frac{17}{30}
+    =\frac{407}{15}\approx27{,}13.
+\]
+\[
+    A^4\approx\begin{pmatrix}
+        27{,}13 & 51{,}07 & 144{,}17 \\
+        14{,}42 & 27{,}13 & 76{,}60 \\
+        5{,}11  & 9{,}61  & 27{,}13
+    \end{pmatrix}.
+\]
+\noindent Per $A^4$ facciamo ancora \textbf{somma di riga divisa
+per somma di tutte le caselle}. Per esempio, la redditività ha
+somma di riga circa $222{,}37$, su un totale di circa $382{,}37$,
+e pesa il $58{,}16\%$. Usiamo sempre i valori completi nei calcoli:
+
+\begin{center}
+    \begin{tabular}{lrrr}
+        \hline
+        Criterio & Prima stima & Da $A^2$ & Da $A^4$ \\
+        \hline
+        Redditività & 58,13\% & 58,18\% & 58,16\% \\
+        Investimento iniziale & 30,92\% & 30,90\% & 30,90\% \\
+        Tempo & 10,96\% & 10,93\% & 10,95\% \\
+        \hline
+    \end{tabular}
+\end{center}
+
+\subsection*{4. Controlliamo se i pesi si stabilizzano}
+
+\noindent Il \textbf{delta} misura di quanto cambia un peso da
+un passaggio al successivo. Usiamo il valore assoluto, così
+conta la dimensione del cambiamento, sia in aumento sia in
+diminuzione.
+
+\noindent La tolleranza $0{,}01$ si applica a pesi espressi tra
+$0$ e $1$. Equivale a \textbf{un punto percentuale}. Per esempio,
+la redditività passa dal $58{,}18\%$ al $58{,}16\%$.
+La differenza è di circa $0{,}02$ punti percentuali.
+
+\noindent Con i pesi completi, il cambiamento massimo è di circa
+$0{,}05$ punti percentuali dalla prima stima ad $A^2$ e di circa
+$0{,}02$ da $A^2$ ad $A^4$. Sono entrambi sotto la tolleranza.
+Per il controllo finale seguiamo il foglio e usiamo i pesi da $A^2$.
+
+\subsection*{5. Controlliamo se i giudizi sono coerenti}
+
+\noindent Fin qui abbiamo visto che i pesi si stabilizzano.
+Ora facciamo un controllo diverso: vogliamo vedere quanto
+i giudizi di partenza si accordano tra loro. Per esempio,
+se $R/I=2$ e $I/T=3$, i due giudizi insieme suggeriscono
+$R/T=6$. Nella traccia abbiamo $R/T=5$. Il $CR$ ci aiuta
+a capire se questo tipo di differenza è accettabile.
+
+\noindent Per il controllo usiamo le somme di riga di $A^2$ senza
+arrotondarle. Dividiamo ciascuna per il totale $212/5=42{,}40$.
+Scrivendo i tre risultati con lo stesso denominatore otteniamo:
+\[
+    w=\frac{1}{212/5}
+    \begin{pmatrix}74/3\\131/10\\139/30\end{pmatrix}
+    =\frac{1}{1272}
+    \begin{pmatrix}740\\393\\139\end{pmatrix}.
+\]
+\noindent Moltiplichiamo la matrice originale $A$ per $w$.
+Per esempio, la prima riga dà:
+\[
+    v_R=\frac{740+2\cdot393+5\cdot139}{1272}
+        =\frac{2221}{1272}.
+\]
+\noindent Con lo stesso procedimento sulle altre righe otteniamo:
+\[
+    v=Aw=\frac{1}{1272}
+    \begin{pmatrix}2221\\1180\\418\end{pmatrix}.
+\]
+
+\noindent Dividiamo ogni componente di $v$ per il peso
+corrispondente. Poi facciamo la media dei tre rapporti
+per stimare $\lambda_{\max}$:
+\[
+    \lambda_{\max}\approx
+    \frac{1}{3}\left(\frac{2221}{740}+
+                    \frac{1180}{393}+\frac{418}{139}\right).
+\]
+\noindent La media è appena sopra $3$. Se la arrotondassimo
+subito a $3{,}00$, perderemmo la piccola differenza che ci serve.
+Manteniamo quindi le frazioni fino alla fine:
+\begin{align*}
+    CI &= \frac{\lambda_{\max}-3}{3-1}
+         \approx 0{,}18\%,\\
+    CR &= \frac{CI}{RI_3}=\frac{CI}{0{,}58}
+         \approx 0{,}32\%.
+\end{align*}
+
+\noindent Poiché $0{,}32\%<5\%$, i giudizi sono
+\textbf{sufficientemente coerenti secondo la soglia del foglio}.
+
+\noindent I pesi finali sono \textbf{redditività $58{,}18\%$},
+\textbf{investimento iniziale $30{,}90\%$} e
+\textbf{tempo $10{,}93\%$}. In questa valutazione
+la redditività è il criterio che conta di più.
+
+\newpage
