@@ -3726,3 +3726,1632 @@ Complessivamente, secondo i vincoli previsti
 da questo schema, ogni istanza di Persona
 deve appartenere esattamente ad una delle
 due entità figlie.
+
+\subsection{(2) Traduzione di ER-relazioni}
+
+\subsubsection{Regole generali: ER-relazioni accorpate}
+
+Ogni ER-relazione $Q$ dello schema ER che,
+durante la traduzione delle entità, è stata
+accorpata ad un'entità $E$, non viene tradotta
+in una relazione autonoma dello schema logico.
+Infatti, la relazione $R_E$ contiene tutte
+le proprietà sia dell'entità $E$ sia della
+ER-relazione $Q$.
+In altre parole, la relazione $R_E$
+\textbf{rappresenta contemporaneamente
+l'entità $E$ e la ER-relazione $Q$}.
+La traduzione preserva le informazioni dello
+schema concettuale in entrambe le direzioni:
+
+\begin{enumerate}
+    \item A partire da un'istanza $I$ dello
+    schema concettuale, da ogni istanza di $E$
+    e dalla corrispondente istanza di $Q$
+    si può ricavare la tupla di $R_E$
+    che le rappresenta nella base di dati $B$.
+
+    \item A partire da una base di dati $B$
+    dello schema logico, da ogni tupla di
+    $R_E$ si possono ricostruire sia
+    l'istanza di $E$ sia la corrispondente
+    istanza di $Q$ nello schema concettuale.
+\end{enumerate}
+
+\noindent
+L'accorpamento permette quindi di rappresentare
+entità e ER-relazione mediante un'unica tabella,
+senza perdere informazioni.
+
+
+\medskip
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+Accorpamento della ER-relazione Di
+nell'entità Ditta.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{../images/log40.png}
+    %\caption{caption}
+    %\label{label}
+\end{figure}
+
+\noindent
+L'entità Ditta partecipa alla ER-relazione Di
+con cardinalità $(1,1)$, mentre l'entità
+Città partecipa con cardinalità $(0,n)$.
+La ER-relazione Di è parte dell'identificatore
+principale esterno di Ditta e viene quindi
+accorpata in quest'ultima.
+La traduzione diretta produce:
+
+\[
+\text{Ditta}(
+\underline{\text{Codice},\text{Città}},
+\text{AnnoFond})
+\]
+
+\[
+\text{foreign key:}\quad
+\text{Ditta}[\text{Città}]
+\subseteq \text{Città}[\text{Nome}]
+\]
+
+\[
+\text{Città}(
+\underline{\text{Nome}},\text{NumAbitanti})
+\]
+
+\noindent
+La relazione Ditta rappresenta sia l'entità
+Ditta sia la ER-relazione Di.
+Infatti, ogni tupla contiene le informazioni
+relative alla ditta e, mediante l'attributo
+Città, l'informazione relativa alla città
+a cui essa è associata.
+Non è quindi necessario introdurre una
+relazione autonoma Di, poiché tutte le sue
+informazioni sono già contenute nella
+relazione Ditta.
+
+
+\subsubsection{Regole generali: ER-relazioni
+non accorpate}
+
+Ogni ER-relazione $Q$ dello schema ER che
+non è stata accorpata ad alcuna entità
+viene tradotta in una relazione autonoma
+$R_Q$ dello schema relazionale.
+Gli attributi della relazione $R_Q$ sono:
+
+\begin{itemize}
+    \item gli attributi propri della
+    ER-relazione $Q$;
+
+    \item le chiavi primarie delle relazioni
+    corrispondenti alle entità che partecipano
+    alla ER-relazione $Q$, una per ogni ruolo.
+\end{itemize}
+
+\noindent
+Se una chiave primaria è composta da più
+attributi, devono essere importati tutti
+gli attributi che la costituiscono.
+L'insieme delle chiavi primarie importate
+attraverso tutti i ruoli costituisce la
+\textbf{superchiave implicita} di $R_Q$.
+Tale insieme identifica univocamente ogni
+istanza della ER-relazione, poiché non
+possono esistere due istanze distinte
+della stessa ER-relazione che coinvolgano
+le medesime entità nei medesimi ruoli.
+La scelta della chiave primaria di $R_Q$
+dipende dall'identificatore principale
+della ER-relazione $Q$.
+Gli altri identificatori essenziali
+danno luogo a vincoli di chiave non primaria.
+Per ogni ruolo della ER-relazione si
+introduce inoltre un vincolo di
+\textbf{foreign key di ruolo}, dalla
+relazione $R_Q$ verso la relazione
+corrispondente all'entità partecipante.
+A seconda delle caratteristiche dello
+schema ER, possono essere necessari
+ulteriori vincoli per rappresentare:
+\begin{itemize}
+    \item la partecipazione obbligatoria
+    delle entità alla ER-relazione;
+
+    \item eventuali relazioni ISA tra
+    ER-relazioni.
+\end{itemize}
+
+
+\subsubsection{Traduzione di ER-relazioni:
+caso 1}
+
+Consideriamo il caso in cui una ER-relazione
+$R$ non sia stata accorpata ad alcuna entità
+e possieda come unico identificatore
+quello implicito.
+La ER-relazione viene tradotta in una
+relazione autonoma secondo le seguenti
+regole:
+
+\begin{enumerate}
+    \item Si riportano tutti gli attributi
+    propri della ER-relazione.
+
+    \item Si importano le chiavi primarie
+    delle entità partecipanti, una per
+    ciascun ruolo.
+
+    \item Si sceglie come chiave primaria
+    l'intera superchiave implicita, poiché
+    in questo caso essa costituisce
+    l'unica chiave.
+
+    \item Si introducono i vincoli di
+    foreign key di ruolo verso le
+    relazioni delle entità partecipanti.
+\end{enumerate}
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+Traduzione di una ER-relazione con
+identificatore implicito.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{../images/log41.png}
+    %\caption{caption}
+    %\label{label}
+\end{figure}
+
+\noindent
+La ER-relazione $R$ coinvolge le entità
+$E$, $F$ e $G$.
+In particolare, l'entità $G$ partecipa
+attraverso due ruoli distinti, rappresentati
+rispettivamente dagli attributi $G$ e $U$
+nello schema logico.
+Tutti i ruoli presentano cardinalità $(0,n)$.
+La traduzione delle entità produce:
+\[
+E(\underline{A_1,A_2},A_3)
+\]
+
+\[
+F(\underline{B_1},B_2)
+\]
+
+\[
+G(\underline{C_1},C_2)
+\]
+
+\noindent
+La traduzione della ER-relazione produce:
+
+\[
+R(\underline{EA_1,EA_2,F,G,U},D)
+\]
+
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&R[EA_1,EA_2]\subseteq E[A_1,A_2]\\
+\text{foreign key:}\quad
+&R[F]\subseteq F[B_1]\\
+\text{foreign key:}\quad
+&R[G]\subseteq G[C_1]\\
+\text{foreign key:}\quad
+&R[U]\subseteq G[C_1]
+\end{aligned}
+\]
+\noindent
+Essa è costituita da tutte le chiavi
+primarie importate attraverso i quattro
+ruoli della ER-relazione.
+L'attributo $D$ non appartiene alla chiave
+primaria, poiché è un attributo descrittivo
+della ER-relazione e non fa parte di
+alcun identificatore.
+Si osservi che, nonostante l'entità $G$
+sia unica, la sua chiave primaria $C_1$
+viene importata due volte, poiché $G$
+partecipa attraverso due ruoli distinti.
+Si ottengono quindi due foreign key
+verso la stessa relazione $G$, che
+rappresentano due partecipazioni differenti.
+Non vengono introdotti vincoli di
+inclusione inversi, poiché tutti i ruoli
+hanno cardinalità minima pari a 0.\medskip\\
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+Traduzione della ER-relazione Partecipa
+tra Impiegato e Progetto.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{../images/log42.png}
+    %\caption{caption}
+    %\label{label}
+\end{figure}
+
+\noindent
+Le entità Impiegato e Progetto partecipano
+alla ER-relazione Partecipa con cardinalità
+$(0,n)$.
+Si tratta quindi di una ER-relazione
+molti-a-molti, che non è stata accorpata
+ad alcuna entità.
+L'entità Impiegato è identificata dalla
+coppia $(\text{Cognome},\text{DataN})$,
+mentre l'entità Progetto è identificata
+dall'attributo Nome.\\
+La traduzione delle entità produce:
+\[
+\text{Impiegato}(
+\underline{\text{Cognome},\text{DataN}},
+\text{Stipendio})
+\]
+\[
+\text{Progetto}(
+\underline{\text{Nome}},\text{Budget})
+\]
+
+\noindent
+La traduzione della ER-relazione produce:
+
+\[
+\text{Partecipa}(
+\underline{\text{Cognome},\text{DataN},
+\text{Progetto}},\text{OreSett})
+\]
+
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&\text{Partecipa}[\text{Cognome},\text{DataN}]\\
+&\subseteq
+\text{Impiegato}[\text{Cognome},\text{DataN}]\\[4pt]
+\text{foreign key:}\quad
+&\text{Partecipa}[\text{Progetto}]\\
+&\subseteq \text{Progetto}[\text{Nome}]
+\end{aligned}
+\]
+
+\noindent
+La chiave primaria di Partecipa è costituita
+dalla combinazione delle chiavi primarie
+delle due entità partecipanti:
+
+\[
+K_{\text{Partecipa}}=
+\{\text{Cognome},\text{DataN},\text{Progetto}\}
+\]
+
+\noindent
+Infatti, uno stesso impiegato può partecipare
+a più progetti e uno stesso progetto può
+coinvolgere più impiegati.
+Nessuna delle due chiavi importate è
+sufficiente, da sola, ad identificare
+univocamente una partecipazione.
+La loro combinazione identifica invece
+una specifica partecipazione di un
+impiegato ad un progetto.
+L'attributo OreSett appartiene alla
+relazione Partecipa, poiché descrive
+il numero di ore settimanali che uno
+specifico impiegato dedica ad uno
+specifico progetto.\medskip\\
+\noindent
+\textbf{Osservazione.}
+Nel riportare la chiave primaria di
+un'entità all'interno della relazione
+corrispondente ad una ER-relazione,
+è possibile rinominare gli attributi
+utilizzando il nome del ruolo o un nome
+che ne chiarisca il significato.
+In questo esempio, l'attributo Nome
+dell'entità Progetto viene importato
+nella relazione Partecipa con il nome
+Progetto.
+Il cambio di nome non modifica il
+significato del vincolo di foreign key.
+
+\subsubsection{Traduzione di ER-relazioni:
+caso 1 con cardinalità minima pari a 1}
+Consideriamo ancora il caso di una
+ER-relazione $R$ non accorpata ad alcuna
+entità, il cui unico identificatore
+sia quello implicito.
+Se una delle entità partecipanti presenta,
+in un determinato ruolo, cardinalità
+minima pari a 1, è necessario rappresentare
+nello schema logico la sua
+\textbf{partecipazione obbligatoria}.
+Indicando con $E$ l'entità partecipante,
+con $K_E$ la sua chiave primaria e con
+$K_U$ gli attributi importati nella
+relazione $R$ attraverso il ruolo $U$,
+si introduce il vincolo:
+\[
+E[K_E]\subseteq R[K_U]
+\]
+\noindent
+Tale vincolo garantisce che ogni istanza
+dell'entità $E$ compaia almeno una volta
+nella relazione $R$ attraverso il ruolo
+considerato.
+Questo vincolo si aggiunge alla foreign
+key di ruolo:
+\[
+R[K_U]\subseteq E[K_E]
+\]
+\noindent
+I due vincoli hanno significati differenti:
+\begin{itemize}
+    \item la foreign key garantisce che
+    ogni istanza della ER-relazione
+    coinvolga un'istanza esistente
+    dell'entità;
+
+    \item il vincolo di inclusione inverso
+    garantisce che ogni istanza dell'entità
+    partecipi almeno una volta alla
+    ER-relazione.
+\end{itemize}
+\noindent
+Combinando i due vincoli si ottiene:
+\[
+E[K_E]=R[K_U]
+\]
+\noindent
+Il vincolo di inclusione inverso non è,
+in generale, un vincolo di foreign key,
+poiché gli attributi referenziati nella
+relazione $R$ non costituiscono
+necessariamente una chiave.\medskip\\
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+ER-relazione ternaria con partecipazione
+obbligatoria di alcune entità.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{../images/log43.png}
+    %\caption{caption}
+    %\label{label}
+\end{figure}
+\noindent
+Nello schema ER:
+\begin{itemize}
+    \item $E$ partecipa ad $R$ con
+    cardinalità $(1,n)$;
+
+    \item $F$ partecipa ad $R$ con
+    cardinalità $(0,n)$;
+
+    \item $G$ partecipa ad $R$ con
+    cardinalità $(1,n)$.
+\end{itemize}
+\noindent
+La traduzione delle entità produce:
+\[
+E(\underline{A_1,A_2},A_3)
+\]
+\[
+\text{inclusione:}\quad
+E[A_1,A_2]\subseteq R[A_1,A_2]
+\]
+\[
+F(\underline{B_1},B_2)
+\]
+\[
+G(\underline{C_1},C_2)
+\]
+\[
+\text{inclusione:}\quad
+G[C_1]\subseteq R[C_1]
+\]
+\noindent
+La traduzione della ER-relazione produce:
+\[
+R(\underline{A_1,A_2,B_1,C_1},D)
+\]
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&R[A_1,A_2]\subseteq E[A_1,A_2]\\
+\text{foreign key:}\quad
+&R[B_1]\subseteq F[B_1]\\
+\text{foreign key:}\quad
+&R[C_1]\subseteq G[C_1]
+\end{aligned}
+\]
+\noindent
+La chiave primaria di $R$ è costituita
+dalla combinazione delle chiavi primarie
+delle tre entità partecipanti:
+\[
+K_R=\{A_1,A_2,B_1,C_1\}
+\]
+\noindent
+I vincoli di inclusione
+\[
+E[A_1,A_2]\subseteq R[A_1,A_2]
+\]
+\[
+G[C_1]\subseteq R[C_1]
+\]
+\noindent
+garantiscono che ogni istanza di $E$
+e ogni istanza di $G$ partecipino
+almeno una volta alla ER-relazione $R$.
+Non viene introdotto il vincolo
+\[
+F[B_1]\subseteq R[B_1]
+\]
+\noindent
+poiché $F$ partecipa con cardinalità
+$(0,n)$ e può quindi avere istanze
+che non partecipano ad $R$.
+I vincoli di inclusione inversi non
+sono foreign key, poiché né la coppia
+$(A_1,A_2)$ né l'attributo $C_1$
+costituiscono, da soli, una chiave
+della relazione $R$.\medskip\\
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+Traduzione della ER-relazione Partecipa
+con partecipazione obbligatoria.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{../images/log44.png}
+    %\caption{caption}
+    %\label{label}
+\end{figure}
+\noindent
+Rispetto all'esempio precedente relativo
+alle entità Impiegato e Progetto, entrambe
+le cardinalità passano da $(0,n)$ a $(1,n)$.
+Ciò significa che:
+\begin{itemize}
+    \item ogni impiegato deve partecipare
+    ad almeno un progetto;
+
+    \item ogni progetto deve coinvolgere
+    almeno un impiegato.
+\end{itemize}
+\noindent
+La struttura delle relazioni rimane
+invariata:
+\[
+\text{Impiegato}(
+\underline{\text{Cognome},\text{DataN}},
+\text{Stipendio})
+\]
+\[
+\text{Progetto}(
+\underline{\text{Nome}},\text{Budget})
+\]
+\[
+\text{Partecipa}(
+\underline{\text{Cognome},\text{DataN},
+\text{Progetto}},\text{OreSett})
+\]
+\noindent
+Si mantengono i vincoli di foreign key
+di ruolo:
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&\text{Partecipa}[\text{Cognome},\text{DataN}]\\
+&\subseteq
+\text{Impiegato}[\text{Cognome},\text{DataN}]\\[4pt]
+\text{foreign key:}\quad
+&\text{Partecipa}[\text{Progetto}]\\
+&\subseteq \text{Progetto}[\text{Nome}]
+\end{aligned}
+\]
+\noindent
+Si aggiungono inoltre due vincoli
+di inclusione inversi:
+\[
+\begin{aligned}
+\text{inclusione:}\quad
+&\text{Impiegato}[\text{Cognome},\text{DataN}]\\
+&\subseteq
+\text{Partecipa}[\text{Cognome},\text{DataN}]\\[4pt]
+\text{inclusione:}\quad
+&\text{Progetto}[\text{Nome}]\\
+&\subseteq \text{Partecipa}[\text{Progetto}]
+\end{aligned}
+\]
+\noindent
+Il primo vincolo di inclusione garantisce
+che ogni impiegato presente nella relazione
+Impiegato compaia almeno una volta nella
+relazione Partecipa.
+Il secondo garantisce che ogni progetto
+presente nella relazione Progetto compaia
+almeno una volta nella relazione Partecipa.
+Le sole foreign key di ruolo non sarebbero
+sufficienti, poiché garantiscono l'esistenza
+delle entità coinvolte nelle partecipazioni,
+ma non garantiscono che tutte le entità
+partecipino effettivamente.
+Il passaggio da cardinalità $(0,n)$
+a cardinalità $(1,n)$ non modifica
+quindi gli attributi o le chiavi primarie
+delle relazioni, ma comporta l'introduzione
+di ulteriori vincoli di inclusione.
+
+\subsubsection{Traduzione di ER-relazioni: caso 2}
+
+Consideriamo il caso in cui una ER-relazione $R$
+non sia stata accorpata ad alcuna entità e il suo
+identificatore principale non sia quello implicito.
+Come nel caso precedente, la ER-relazione viene
+tradotta in una relazione autonoma contenente:
+\begin{itemize}
+    \item gli attributi propri della ER-relazione;
+    \item le chiavi primarie delle entità partecipanti,
+    una per ciascun ruolo.
+\end{itemize}
+
+\noindent
+La differenza rispetto al caso 1 riguarda
+principalmente la scelta della chiave primaria.
+In particolare:
+
+\begin{itemize}
+    \item l'identificatore principale della
+    ER-relazione determina la
+    \textbf{chiave primaria} della relazione;
+
+    \item gli altri identificatori essenziali
+    non principali determinano ulteriori
+    \textbf{vincoli di chiave};
+
+    \item per ogni ruolo si introduce una
+    foreign key verso la relazione
+    dell'entità partecipante;
+
+    \item per ogni ruolo con cardinalità minima
+    pari a 1 si introduce un vincolo di
+    inclusione inverso.
+\end{itemize}
+\noindent
+Se gli attributi referenziati dal vincolo
+di inclusione inverso costituiscono una
+chiave della relazione, tale vincolo diventa
+a tutti gli effetti una \textbf{foreign key}.
+Questo accade, in particolare, quando
+l'identificatore principale della ER-relazione
+è costituito da un solo ruolo e l'entità
+che partecipa attraverso tale ruolo ha
+cardinalità minima pari a 1.
+Lo stesso ragionamento vale quando il ruolo
+costituisce un identificatore non principale.\medskip\\
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+ER-relazione con più identificatori.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{../images/log45.png}
+    %\caption{caption}
+    %\label{label}
+\end{figure}
+\noindent
+La ER-relazione $R$ coinvolge quattro
+entità: $E$, $F$, $G$ e $H$.
+Le cardinalità dei ruoli sono:
+\begin{itemize}
+    \item $E$: $(0,n)$;
+    \item $F$: $(1,1)$;
+    \item $G$: $(0,1)$;
+    \item $H$: $(1,n)$.
+\end{itemize}
+\noindent
+La ER-relazione $R$ presenta due
+identificatori essenziali:
+\begin{itemize}
+    \item il ruolo $G$, scelto come
+    identificatore principale;
+
+    \item il ruolo $F$, identificatore
+    non principale.
+\end{itemize}
+\noindent
+Infatti, sia $F$ sia $G$ hanno cardinalità
+massima pari a 1 e ciascuno dei due ruoli
+è quindi sufficiente ad identificare
+univocamente un'istanza di $R$.
+La traduzione delle entità produce:
+\[
+E(\underline{A_1,A_2},A_3)
+\]
+\[
+F(\underline{B_1},B_2)
+\]
+\[
+\text{foreign key:}\quad F[B_1]\subseteq R[F]
+\]
+\[
+G(\underline{C_1},C_2)
+\]
+\[
+H(\underline{D_1},D_2)
+\]
+\[
+\text{inclusione:}\quad H[D_1]\subseteq R[H]
+\]
+\noindent
+La traduzione della ER-relazione produce:
+\[
+R(EA_1,EA_2,F,\underline{G},H,P)
+\]
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&R[EA_1,EA_2]\subseteq E[A_1,A_2]\\
+\text{foreign key:}\quad
+&R[F]\subseteq F[B_1]\\
+\text{foreign key:}\quad
+&R[G]\subseteq G[C_1]\\
+\text{foreign key:}\quad
+&R[H]\subseteq H[D_1]\\
+\text{chiave:}\quad &F
+\end{aligned}
+\]
+\noindent
+La chiave primaria della relazione $R$
+è costituita dal solo attributo $G$,
+poiché il ruolo $G$ è stato scelto
+come identificatore principale.
+L'attributo $F$ costituisce invece
+una chiave non primaria, poiché
+corrisponde ad un altro identificatore
+essenziale della ER-relazione.
+La superchiave implicita è:
+\[
+K_{\text{implicita}}=\{EA_1,EA_2,F,G,H\}
+\]
+\noindent
+Tuttavia, non viene scelta come chiave
+primaria, poiché contiene attributi
+non necessari all'identificazione
+univoca delle tuple.
+Analizziamo ora i vincoli di
+partecipazione obbligatoria.
+L'entità $F$ partecipa con cardinalità
+$(1,1)$, quindi ogni sua istanza deve
+comparire esattamente una volta in $R$.
+Si introduce pertanto il vincolo:
+\[
+F[B_1]\subseteq R[F]
+\]
+\noindent
+Questo vincolo è una foreign key,
+poiché $F$ costituisce una chiave
+non primaria della relazione $R$.
+Anche l'entità $H$ partecipa
+obbligatoriamente, ma con cardinalità
+$(1,n)$.
+Si introduce quindi il vincolo:
+\[
+H[D_1]\subseteq R[H]
+\]
+\noindent
+In questo caso si tratta di un semplice
+vincolo di inclusione e non di una
+foreign key, poiché $H$ non costituisce
+una chiave della relazione $R$.
+Per le entità $E$ e $G$ non vengono
+introdotti vincoli di inclusione inversi,
+poiché entrambe hanno cardinalità
+minima pari a 0.\medskip\\
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+Traduzione della ER-relazione Lavora
+tra Impiegato e Progetto.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{../images/log46.png}
+    %\caption{caption}
+    %\label{label}
+\end{figure}
+\noindent
+Nello schema ER:
+\begin{itemize}
+    \item Impiegato partecipa a Lavora
+    con cardinalità $(0,1)$;
+
+    \item Progetto partecipa a Lavora
+    con cardinalità $(1,n)$.
+\end{itemize}
+\noindent
+Ciò significa che ogni impiegato può
+lavorare al massimo ad un progetto,
+mentre ogni progetto deve coinvolgere
+almeno un impiegato.
+La cardinalità massima pari a 1
+del ruolo Impiegato rende tale ruolo
+un identificatore della ER-relazione
+Lavora.
+La traduzione delle entità produce:
+\[
+\text{Impiegato}(
+\underline{\text{Cognome},\text{DataN}},
+\text{Stipendio})
+\]
+\[
+\text{Progetto}(
+\underline{\text{Nome}},\text{Budget})
+\]
+\[
+\text{inclusione:}\quad
+\text{Progetto}[\text{Nome}]
+\subseteq \text{Lavora}[\text{Progetto}]
+\]
+\noindent
+La traduzione della ER-relazione produce:
+\[
+\text{Lavora}(
+\underline{\text{Cognome},\text{DataN}},
+\text{Progetto},\text{Da})
+\]
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&\text{Lavora}[\text{Cognome},\text{DataN}]\\
+&\subseteq
+\text{Impiegato}[\text{Cognome},\text{DataN}]\\[4pt]
+\text{foreign key:}\quad
+&\text{Lavora}[\text{Progetto}]\\
+&\subseteq \text{Progetto}[\text{Nome}]
+\end{aligned}
+\]
+\noindent
+La chiave primaria di Lavora è:
+\[
+K_{\text{Lavora}}=
+\{\text{Cognome},\text{DataN}\}
+\]
+\noindent
+A differenza dell'esempio Partecipa
+del caso 1, l'attributo Progetto
+non appartiene alla chiave primaria.
+Infatti, conoscendo l'identificatore
+di un impiegato, è possibile individuare
+univocamente la sua eventuale
+partecipazione a Lavora, poiché ogni
+impiegato può lavorare al massimo
+ad un progetto.
+L'attributo Da descrive la data
+di inizio della partecipazione
+dell'impiegato al progetto.
+Il vincolo di inclusione:
+\[
+\text{Progetto}[\text{Nome}]
+\subseteq \text{Lavora}[\text{Progetto}]
+\]
+\noindent
+garantisce che ogni progetto coinvolga
+almeno un impiegato.
+Non si tratta di una foreign key,
+poiché Progetto non costituisce
+una chiave della relazione Lavora.
+Non viene invece introdotto alcun
+vincolo di inclusione inverso per
+Impiegato, poiché la sua partecipazione
+è facoltativa.
+
+\subsubsection{Traduzione di ER-relazioni:
+caso 2 con cardinalità minima pari a 1}
+Quando un'entità partecipa ad una
+ER-relazione con cardinalità $(1,1)$,
+il relativo ruolo identifica
+univocamente un'istanza della
+ER-relazione.
+La cardinalità massima pari a 1
+determina quindi un vincolo di chiave,
+mentre la cardinalità minima pari a 1
+determina un vincolo di inclusione inverso.
+Indicando con $K_E$ la chiave primaria
+dell'entità $E$ e con $K_U$ gli attributi
+importati attraverso il ruolo $U$
+nella relazione $R$, si ottengono
+i seguenti vincoli:
+\[
+R[K_U]\subseteq E[K_E]
+\]
+\[
+E[K_E]\subseteq R[K_U]
+\]
+\noindent
+Entrambi sono vincoli di foreign key,
+poiché gli attributi referenziati
+costituiscono una chiave nelle
+rispettive relazioni.
+Combinando i due vincoli si ottiene:
+\[
+E[K_E]=R[K_U]
+\]
+\noindent
+In questo modo si garantisce che ogni
+istanza dell'entità partecipi
+esattamente una volta alla ER-relazione.\medskip\\
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+ER-relazione Lavora con partecipazione
+obbligatoria di Impiegato.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{../images/log47.png}
+    %\caption{caption}
+    %\label{label}
+\end{figure}
+\noindent
+Rispetto all'esempio precedente,
+la cardinalità di Impiegato passa
+da $(0,1)$ a $(1,1)$.
+Pertanto, ogni impiegato deve lavorare
+esattamente ad un progetto, mentre
+ogni progetto deve coinvolgere
+almeno un impiegato.
+La struttura delle relazioni rimane
+invariata:
+\[
+\text{Impiegato}(
+\underline{\text{Cognome},\text{DataN}},
+\text{Stipendio})
+\]
+\[
+\text{Progetto}(
+\underline{\text{Nome}},\text{Budget})
+\]
+\[
+\text{Lavora}(
+\underline{\text{Cognome},\text{DataN}},
+\text{Progetto},\text{Da})
+\]
+\noindent
+Si mantengono le foreign key di ruolo:
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&\text{Lavora}[\text{Cognome},\text{DataN}]\\
+&\subseteq
+\text{Impiegato}[\text{Cognome},\text{DataN}]\\[4pt]
+\text{foreign key:}\quad
+&\text{Lavora}[\text{Progetto}]\\
+&\subseteq \text{Progetto}[\text{Nome}]
+\end{aligned}
+\]
+\noindent
+Si mantiene inoltre il vincolo
+di inclusione relativo a Progetto:
+\[
+\text{inclusione:}\quad
+\text{Progetto}[\text{Nome}]
+\subseteq \text{Lavora}[\text{Progetto}]
+\]
+\noindent
+La partecipazione obbligatoria di
+Impiegato richiede l'introduzione
+del seguente vincolo:
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&\text{Impiegato}[\text{Cognome},\text{DataN}]\\
+&\subseteq
+\text{Lavora}[\text{Cognome},\text{DataN}]
+\end{aligned}
+\]
+\noindent
+Tale vincolo è una foreign key,
+poiché la coppia Cognome e DataN
+costituisce la chiave primaria
+della relazione Lavora.
+Si ottengono quindi due foreign key
+in direzioni opposte tra Impiegato
+e Lavora.
+La prima garantisce che ogni
+partecipazione riguardi un impiegato
+esistente, mentre la seconda garantisce
+che ogni impiegato partecipi
+obbligatoriamente a Lavora.
+La chiave primaria di Lavora garantisce
+inoltre che uno stesso impiegato
+non possa comparire più di una volta.
+Complessivamente, i vincoli rappresentano
+la cardinalità $(1,1)$ del ruolo
+Impiegato.\medskip\\
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+ER-relazione uno-a-uno con partecipazione
+obbligatoria di entrambe le entità.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{../images/log48.png}
+    %\caption{caption}
+    %\label{label}
+\end{figure}
+\noindent
+Le entità Direttore e Progetto
+partecipano alla ER-relazione Dirige
+entrambe con cardinalità $(1,1)$.
+Ciò significa che:
+\begin{itemize}
+    \item ogni direttore dirige
+    esattamente un progetto;
+
+    \item ogni progetto è diretto
+    esattamente da un direttore.
+\end{itemize}
+\noindent
+Entrambi i ruoli costituiscono
+identificatori essenziali della
+ER-relazione Dirige.
+Nello schema ER è stato scelto
+il ruolo Progetto come identificatore
+principale.
+La traduzione delle entità produce:
+\[
+\text{Direttore}(
+\underline{\text{Cognome},\text{DataN}},
+\text{Stipendio})
+\]
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&\text{Direttore}[\text{Cognome},\text{DataN}]\\
+&\subseteq
+\text{Dirige}[\text{Cognome},\text{DataN}]
+\end{aligned}
+\]
+\[
+\text{Progetto}(
+\underline{\text{Nome}},\text{Budget})
+\]
+\[
+\text{foreign key:}\quad
+\text{Progetto}[\text{Nome}]
+\subseteq \text{Dirige}[\text{Progetto}]
+\]
+\noindent
+La traduzione della ER-relazione produce:
+\[
+\text{Dirige}(
+\text{Cognome},\text{DataN},
+\underline{\text{Progetto}},\text{Da})
+\]
+\[
+\text{chiave:}\quad
+\text{Cognome},\text{DataN}
+\]
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&\text{Dirige}[\text{Cognome},\text{DataN}]\\
+&\subseteq
+\text{Direttore}[\text{Cognome},\text{DataN}]\\[4pt]
+\text{foreign key:}\quad
+&\text{Dirige}[\text{Progetto}]\\
+&\subseteq \text{Progetto}[\text{Nome}]
+\end{aligned}
+\]
+\noindent
+La relazione Dirige possiede quindi
+due chiavi:
+\[
+K_1=\{\text{Progetto}\}
+\]
+\[
+K_2=\{\text{Cognome},\text{DataN}\}
+\]
+\noindent
+La prima costituisce la chiave primaria,
+mentre la seconda costituisce una
+chiave non primaria.
+La presenza di entrambe le chiavi
+garantisce la cardinalità massima
+pari a 1 per entrambi i ruoli.
+Poiché entrambe le entità partecipano
+obbligatoriamente, vengono introdotti
+anche i due vincoli di inclusione inversi.
+Entrambi sono foreign key, poiché
+gli attributi referenziati nella
+relazione Dirige costituiscono
+rispettivamente una chiave primaria
+e una chiave non primaria.
+Si ottengono complessivamente quattro
+vincoli di foreign key.\medskip\\
+\noindent
+\textbf{Osservazione.}
+Una foreign key può referenziare
+anche una chiave non primaria,
+purché questa garantisca l'unicità
+dei valori referenziati.
+
+
+\subsubsection{Caso 2 con identificatore derivato}
+Un ulteriore caso si presenta quando
+un ruolo di una ER-relazione costituisce
+un identificatore esterno dell'entità
+che partecipa attraverso tale ruolo.
+Se il ruolo $F$ della ER-relazione $R$
+costituisce un identificatore
+dell'entità $F$, allora l'insieme
+di tutti gli altri ruoli di $R$
+costituisce un
+\textbf{identificatore derivato}
+della ER-relazione $R$.
+Infatti, conoscendo le entità che
+partecipano attraverso tutti gli
+altri ruoli, è possibile identificare
+univocamente l'entità $F$ e,
+di conseguenza, l'istanza di $R$.
+Se tale identificatore derivato
+viene scelto come identificatore
+principale della ER-relazione,
+le chiavi primarie delle entità
+corrispondenti a questi ruoli
+costituiscono la chiave primaria
+della relazione risultante.\medskip\\
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+Traduzione di una ER-relazione con
+identificatore principale derivato.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\linewidth]{../images/log49.png}
+    %\caption{caption}
+    %\label{label}
+\end{figure}
+\noindent
+La ER-relazione $R$ coinvolge
+le entità $E$, $F$, $G$ e $H$.
+L'entità $F$ possiede due identificatori:
+\begin{itemize}
+    \item l'attributo $B_1$, scelto
+    come identificatore principale;
+
+    \item un identificatore esterno
+    costituito dal ruolo $F$ nella
+    ER-relazione $R$.
+\end{itemize}
+\noindent
+Poiché l'identificatore esterno
+non è quello principale dell'entità
+$F$, la ER-relazione $R$ non viene
+accorpata in $F$ durante la
+traduzione delle entità.
+L'identificatore esterno di $F$
+implica che la combinazione
+dei ruoli $E$, $G$ e $H$ identifichi
+univocamente un'istanza di $R$.
+Pertanto, la ER-relazione $R$
+possiede due identificatori essenziali:
+\begin{itemize}
+    \item l'identificatore derivato
+    costituito dai ruoli $E$, $G$ e $H$,
+    scelto come identificatore principale;
+
+    \item l'identificatore costituito
+    dal ruolo $F$, dovuto alla sua
+    cardinalità massima pari a 1.
+\end{itemize}
+\noindent
+La traduzione delle entità produce:
+\[
+E(\underline{A_1,A_2},A_3)
+\]
+\[
+F(\underline{B_1},B_2)
+\]
+\[
+\text{foreign key:}\quad
+F[B_1]\subseteq R[F]
+\]
+\[
+G(\underline{C_1},C_2)
+\]
+\[
+H(\underline{D_1},D_2)
+\]
+\[
+\text{inclusione:}\quad
+H[D_1]\subseteq R[H]
+\]
+\noindent
+La traduzione della ER-relazione produce:
+\[
+R(\underline{EA_1,EA_2},F,
+\underline{G,H},P)
+\]
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&R[EA_1,EA_2]\subseteq E[A_1,A_2]\\
+\text{foreign key:}\quad
+&R[F]\subseteq F[B_1]\\
+\text{foreign key:}\quad
+&R[G]\subseteq G[C_1]\\
+\text{foreign key:}\quad
+&R[H]\subseteq H[D_1]\\
+\text{chiave:}\quad &F
+\end{aligned}
+\]
+\noindent
+La chiave primaria della relazione
+$R$ è quindi:
+\[
+K_R=\{EA_1,EA_2,G,H\}
+\]
+\noindent
+L'attributo $F$ costituisce invece
+una chiave non primaria.
+La chiave primaria deriva
+dall'identificatore esterno
+dell'entità $F$: conoscendo le
+istanze di $E$, $G$ e $H$,
+si può individuare univocamente
+l'istanza di $F$ ad esse associata.
+Di conseguenza, non è necessario
+inserire $F$ nella chiave primaria.
+Poiché $F$ partecipa con cardinalità
+$(1,1)$, si introduce il vincolo:
+\[
+F[B_1]\subseteq R[F]
+\]
+\noindent
+Tale vincolo è una foreign key,
+poiché $F$ costituisce una chiave
+non primaria della relazione $R$.
+L'entità $H$ partecipa invece
+con cardinalità $(1,n)$, quindi
+si introduce il vincolo:
+\[
+H[D_1]\subseteq R[H]
+\]
+\noindent
+Quest'ultimo non è una foreign key,
+poiché $H$, pur essendo parte
+della chiave primaria composta,
+non costituisce da solo una chiave
+della relazione $R$.
+
+\subsubsection{Traduzione di ER-relazioni derivanti da ISA}
+Una ER-relazione derivante dalla ristrutturazione di una ISA
+non viene accorpata quando l'identificatore principale
+dell'entità figlia non è quello esterno.
+In questo caso, la ER-relazione viene tradotta in una
+relazione autonoma, tenendo conto del suo identificatore
+principale, secondo le regole del caso 2.\medskip\\
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+Consideriamo la ISA tra Studente e Persona.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{../images/log50.png}
+    %\caption{caption}
+    %\label{label}
+\end{figure}
+\noindent
+L'entità Studente ha come identificatore principale
+Matricola, mentre Persona è identificata dalla coppia
+Cognome e DataN. La ER-relazione ISA-S-P non viene
+accorpata in Studente, poiché l'identificatore principale
+di Studente è interno e non esterno.\\
+Le cardinalità della ER-relazione ISA-S-P sono:
+\begin{itemize}
+    \item Studente: $(1,1)$, poiché ogni studente
+    deve corrispondere esattamente ad una persona;
+    \item Persona: $(0,1)$, poiché una persona
+    può essere oppure non essere uno studente.
+\end{itemize}
+Entrambi i ruoli costituiscono identificatori della
+ER-relazione, poiché hanno cardinalità massima pari a 1.
+Il ruolo Studente viene scelto come identificatore
+principale.\\
+La traduzione produce:
+\[
+\text{ISA-S-P}(
+\underline{\text{Matricola}},
+\text{Cognome},\text{DataN})
+\]
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&\text{ISA-S-P}[\text{Cognome},\text{DataN}]\\
+&\subseteq
+\text{Persona}[\text{Cognome},\text{DataN}]\\
+\text{foreign key:}\quad
+&\text{ISA-S-P}[\text{Matricola}]\\
+&\subseteq \text{Studente}[\text{Matricola}]\\
+\text{chiave:}\quad
+&\text{Cognome},\text{DataN}
+\end{aligned}
+\]
+\[
+\text{Studente}(
+\underline{\text{Matricola}},\text{MediaVoti})
+\]
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&\text{Studente}[\text{Matricola}]\\
+&\subseteq \text{ISA-S-P}[\text{Matricola}]
+\end{aligned}
+\]
+\[
+\text{Persona}(
+\underline{\text{Cognome},\text{DataN}},
+\text{Indirizzo})
+\]
+\noindent
+La relazione ISA-S-P possiede due chiavi:
+\begin{itemize}
+    \item Matricola, scelta come chiave primaria;
+    \item Cognome e DataN, che costituiscono
+    una chiave non primaria.
+\end{itemize}
+La presenza di entrambe le chiavi garantisce che
+la corrispondenza tra Studente e Persona sia
+uno-a-uno.\\
+Inoltre, poiché Studente partecipa con cardinalità
+minima pari a 1, viene introdotta la foreign key inversa:
+\[
+\text{Studente}[\text{Matricola}]
+\subseteq \text{ISA-S-P}[\text{Matricola}]
+\]
+\noindent
+Tale vincolo garantisce che ogni studente sia
+obbligatoriamente associato ad una persona.
+Non viene invece introdotto un vincolo inverso
+per Persona, poiché la sua partecipazione è facoltativa.
+\subsubsection{Traduzione di vincoli derivanti da ISA
+tra ER-relazioni}
+
+Durante la ristrutturazione dello schema ER,
+una ISA tra due ER-relazioni $Q$ e $R$ viene
+eliminata e sostituita da un vincolo esterno.\\
+Se $Q$ ISA $R$, allora ogni istanza di $Q$
+deve essere anche un'istanza di $R$.
+Formalmente:
+\[
+Q\subseteq R
+\]
+\noindent
+Nello schema relazionale, tale vincolo viene
+rappresentato mediante un vincolo di inclusione
+tra la \textbf{superchiave implicita} di $Q$
+e la superchiave implicita di $R$.\\
+Indicando con $K_Q$ e $K_R$ le superchiavi
+implicite corrispondenti, si ottiene:
+\[
+Q[K_Q]\subseteq R[K_R]
+\]
+\noindent
+Il vincolo può essere rappresentato come:
+\begin{itemize}
+    \item una \textbf{foreign key}, quando gli attributi
+    referenziati costituiscono una chiave oppure
+    sono dichiarati UNIQUE;
+    \item un \textbf{vincolo di inclusione}, quando
+    gli attributi referenziati costituiscono una
+    superchiave che non è dichiarata come chiave
+    o mediante un vincolo UNIQUE.
+\end{itemize}
+È importante considerare la superchiave implicita
+e non semplicemente la chiave primaria, poiché
+la ISA deve garantire la corrispondenza di tutti
+i ruoli delle due ER-relazioni.\medskip\\
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+ISA tra ER-relazioni con identificatore implicito.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{../images/log51.png}
+    %\caption{caption}
+    %\label{label}
+\end{figure}
+\noindent
+Consideriamo due ER-relazioni $Q$ e $R$,
+entrambe definite sulle entità $F$ e $G$,
+tali che $Q$ ISA $R$.\\
+Durante la ristrutturazione, la ISA viene eliminata
+e sostituita dal vincolo esterno secondo cui
+ogni coppia $(f,g)$ appartenente a $Q$
+deve appartenere anche a $R$.\\
+La traduzione delle entità produce:
+\[
+F(\underline{A_1},A_2)
+\]
+\[
+G(\underline{C})
+\]
+\noindent
+La traduzione della ER-relazione $R$ produce:
+\[
+R(\underline{F,G})
+\]
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&R[F]\subseteq F[A_1]\\
+\text{foreign key:}\quad
+&R[G]\subseteq G[C]
+\end{aligned}
+\]
+\noindent
+La traduzione della ER-relazione $Q$ produce:
+\[
+Q(\underline{F,G})
+\]
+\[
+\text{foreign key:}\quad
+Q[F,G]\subseteq R[F,G]
+\]
+\noindent
+La coppia $(F,G)$ costituisce la superchiave
+implicita e, in questo caso, anche la chiave
+primaria di entrambe le relazioni.\\
+Il vincolo derivante dalla ISA può quindi
+essere rappresentato direttamente mediante
+una foreign key composta.\\
+Non è necessario introdurre in $Q$ ulteriori
+foreign key verso le entità $F$ e $G$,
+poiché tali vincoli sono già garantiti
+indirettamente attraverso $R$.\\
+Infatti, se una coppia $(f,g)$ appartiene a $Q$,
+la foreign key garantisce che appartenga anche
+a $R$, le cui foreign key garantiscono a loro
+volta l'esistenza di $f$ in $F$ e di $g$ in $G$.
+\medskip\\
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+ISA tra ER-relazioni con chiavi primarie differenti.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{../images/log52.png}
+    %\caption{caption}
+    %\label{label}
+\end{figure}
+\noindent
+Consideriamo ancora $Q$ ISA $R$, ma in questo
+caso le due ER-relazioni possiedono identificatori
+diversi da quello implicito.\\
+Nella ER-relazione $R$, il ruolo $G$ ha
+cardinalità $(0,1)$ e costituisce quindi
+un identificatore della ER-relazione.\\
+Nella ER-relazione $Q$, il ruolo $F$ ha
+cardinalità $(1,1)$ ed è scelto come
+identificatore principale. Anche il ruolo $G$
+costituisce un identificatore di $Q$,
+ereditato dalla ER-relazione padre $R$.\\
+La traduzione delle entità produce:
+\[
+F(\underline{A_1},A_2)
+\]
+\[
+G(\underline{C})
+\]
+\noindent
+La traduzione della ER-relazione $R$ produce:
+\[
+R(F,\underline{G})
+\]
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&R[F]\subseteq F[A_1]\\
+\text{foreign key:}\quad
+&R[G]\subseteq G[C]
+\end{aligned}
+\]
+\noindent
+La traduzione della ER-relazione $Q$ produce:
+\[
+Q(\underline{F},G)
+\]
+\[
+\begin{aligned}
+\text{inclusione:}\quad
+&Q[F,G]\subseteq R[F,G]\\
+\text{chiave:}\quad &G
+\end{aligned}
+\]
+\noindent
+La chiave primaria di $R$ è $G$, mentre
+la chiave primaria di $Q$ è $F$.
+L'attributo $G$ costituisce inoltre una
+chiave non primaria di $Q$.\\
+Nonostante le chiavi primarie siano differenti,
+la superchiave implicita di entrambe le
+relazioni rimane:
+\[
+K_{\text{implicita}}=\{F,G\}
+\]
+\noindent
+Il vincolo derivante dalla ISA deve quindi
+coinvolgere entrambi gli attributi:
+\[
+Q[F,G]\subseteq R[F,G]
+\]
+\noindent
+Non sarebbe sufficiente imporre solamente:
+\[
+Q[G]\subseteq R[G]
+\]
+\noindent
+Infatti, tale vincolo garantirebbe l'esistenza
+dello stesso valore di $G$ in $R$, ma non
+garantirebbe che esso sia associato allo
+stesso valore di $F$.\medskip\\
+\textbf{Osservazione.}
+La coppia $(F,G)$ è una superchiave di $R$,
+ma non una chiave minimale, poiché $G$
+è già sufficiente ad identificare
+univocamente una tupla di $R$.\\
+Per rappresentare il vincolo di inclusione
+mediante una foreign key in SQL, è possibile
+dichiarare esplicitamente:
+\begin{verbatim}
+UNIQUE (F, G)
+\end{verbatim}
+nella tabella $R$.
+Si tratta di un vincolo ridondante, poiché
+l'unicità della coppia $(F,G)$ è già garantita
+dall'unicità di $G$. Tuttavia, permette di
+definire nella tabella $Q$:
+\begin{verbatim}
+FOREIGN KEY (F, G) REFERENCES R(F, G)
+\end{verbatim}
+\noindent
+In questo modo, il vincolo di inclusione
+viene implementato mediante una foreign key
+composta.\medskip\\
+\textbf{Nota sulla partecipazione obbligatoria.}
+Poiché nello schema ER il ruolo $F$ di $Q$
+ha cardinalità $(1,1)$, per rappresentare
+anche la partecipazione obbligatoria di $F$
+occorre aggiungere:
+\[
+\text{foreign key:}\quad
+F[A_1]\subseteq Q[F]
+\]
+\noindent
+Questo vincolo non è riportato nella slide,
+che si concentra sulla traduzione della ISA,
+ma deriva dalle regole generali di traduzione
+delle cardinalità.
+\subsubsection{Traduzione di ISA tra ER-relazioni
+con specializzazione delle entità partecipanti}
+
+Un ulteriore caso si presenta quando una
+ER-relazione figlia $Q$ partecipa, attraverso
+un determinato ruolo, con un'entità $E$
+che è una specializzazione dell'entità $F$
+partecipante alla ER-relazione padre $R$.\\
+In questo caso sono presenti contemporaneamente:
+\[
+E\ \text{ISA}\ F
+\]
+\[
+Q\ \text{ISA}\ R
+\]
+\noindent
+Durante la ristrutturazione, la ISA tra entità
+viene sostituita da una ER-relazione ISA-E-F,
+mentre la ISA tra ER-relazioni viene sostituita
+da un vincolo esterno.\medskip\\
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+ISA tra ER-relazioni con entità partecipanti
+differenti.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{../images/log53.png}
+    %\caption{caption}
+    %\label{label}
+\end{figure}
+\noindent
+La ER-relazione $R$ coinvolge le entità $F$ e $G$,
+mentre la ER-relazione $Q$ coinvolge le entità
+$E$ e $G$. L'entità $E$ è una specializzazione
+di $F$.\\
+Il vincolo esterno derivante dalla ISA tra
+$Q$ e $R$ stabilisce che, per ogni istanza
+$(e,g)$ di $Q$, indicando con $f$ l'istanza
+di $F$ corrispondente ad $e$, la coppia
+$(f,g)$ deve appartenere a $R$.\\
+Formalmente:
+\[
+\begin{aligned}
+\forall(e,g)\in Q,\quad
+(e,f)\in\text{ISA-E-F}
+\Rightarrow (f,g)\in R
+\end{aligned}
+\]
+\noindent
+L'istanza $f$ esiste sempre ed è unica,
+poiché $E$ partecipa alla ER-relazione
+ISA-E-F con cardinalità $(1,1)$.\\
+Poiché l'identificatore principale di $E$
+è quello esterno derivante dalla ISA,
+la ER-relazione ISA-E-F viene accorpata
+nell'entità $E$.\\
+La traduzione delle entità produce:
+\[
+E(\underline{A_1},B)
+\]
+\[
+\text{foreign key:}\quad
+E[A_1]\subseteq F[A_1]
+\]
+\[
+F(\underline{A_1},A_2)
+\]
+\[
+G(\underline{C})
+\]
+\noindent
+La traduzione della ER-relazione $R$ produce:
+\[
+R(\underline{U,G})
+\]
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&R[U]\subseteq F[A_1]\\
+\text{foreign key:}\quad
+&R[G]\subseteq G[C]
+\end{aligned}
+\]
+\noindent
+La traduzione della ER-relazione $Q$ produce:
+\[
+Q(\underline{U,G})
+\]
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&Q[U]\subseteq E[A_1]\\
+\text{foreign key:}\quad
+&Q[U,G]\subseteq R[U,G]
+\end{aligned}
+\]
+\noindent
+La foreign key:
+\[
+Q[U]\subseteq E[A_1]
+\]
+\noindent
+garantisce che l'entità partecipante al ruolo
+$U$ di $Q$ appartenga effettivamente
+alla specializzazione $E$.\\
+La foreign key composta:
+\[
+Q[U,G]\subseteq R[U,G]
+\]
+\noindent
+garantisce invece il rispetto della ISA
+tra le ER-relazioni $Q$ e $R$.\\
+Ciò è possibile perché $E$ e $F$ condividono
+lo stesso identificatore $A_1$, grazie
+all'accorpamento della ER-relazione ISA-E-F
+nell'entità $E$.\\
+Di conseguenza, non è necessario effettuare
+una conversione tra gli identificatori di
+$E$ e quelli di $F$.\\
+Non è inoltre necessario introdurre
+esplicitamente la foreign key:
+\[
+Q[G]\subseteq G[C]
+\]
+\noindent
+poiché essa è già garantita indirettamente
+dalla foreign key composta verso $R$
+e dalla foreign key di $R$ verso $G$.
