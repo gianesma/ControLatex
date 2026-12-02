@@ -5355,3 +5355,1015 @@ Q[G]\subseteq G[C]
 poiché essa è già garantita indirettamente
 dalla foreign key composta verso $R$
 e dalla foreign key di $R$ verso $G$.
+
+\section{Ristrutturazione dello schema logico}
+\subsection{Ristrutturazione dello schema logico}
+Una volta effettuata la traduzione dello schema ER
+in uno schema relazionale, abbiamo rispettato la
+\textbf{modularizzazione concettuale}, ossia abbiamo
+mantenuto la struttura concettuale individuata durante
+la progettazione. Tuttavia, lo schema ottenuto potrebbe
+non essere ottimale dal punto di vista dell'efficienza.\medskip\\
+Si possono presentare due categorie di problemi:
+\begin{itemize}
+    \item \textbf{Problemi di efficienza rispetto allo spazio:}
+    \begin{itemize}
+        \item presenza di valori nulli, dovuti agli
+        attributi opzionali;
+        \item presenza di due relazioni $R_1$ e $R_2$,
+        con chiavi rispettivamente $K_1$ e $K_2$,
+        tali che:
+        \[
+        R_1[K_1]\subseteq R_2[K_2]
+        \quad \land \quad
+        R_2[K_2]\subseteq R_1[K_1]
+        \]
+        In questo caso le due relazioni contengono
+        esattamente gli stessi valori delle rispettive
+        chiavi, per cui potrebbe essere conveniente
+        accorparle;
+        \item presenza di ridondanze lasciate durante
+        la progettazione.
+    \end{itemize}
+    \item \textbf{Problemi di efficienza rispetto al tempo:}
+    \begin{itemize}
+        \item presenza di ridondanze, che rendono
+        più costose le operazioni di aggiornamento
+        (update), poiché una stessa informazione
+        deve essere modificata in più punti;
+        \item numero e struttura delle relazioni,
+        che possono rendere costosa l'esecuzione
+        delle query e degli aggiornamenti.
+    \end{itemize}
+\end{itemize}
+La ristrutturazione dello schema logico deve essere
+giustificata da motivi legati all'efficienza.
+L'obiettivo è ottenere una base di dati
+\textbf{equivalente} a quella ottenuta mediante
+la traduzione diretta, ma più efficiente rispetto
+alle operazioni effettuate dall'applicazione.\\
+Non si modifica quindi il contenuto informativo
+della base di dati, ma il modo in cui le informazioni
+sono organizzate.
+\subsubsection{Modello di costo}
+Per valutare l'efficienza delle operazioni sulla
+base di dati si utilizza un \textbf{modello di costo},
+basato principalmente sul numero di accessi alle
+pagine di memoria secondaria.\\
+Una relazione occupa un certo numero di pagine
+di memoria secondaria (ad esempio, su disco).
+L'accesso alla memoria secondaria è generalmente
+più costoso dell'elaborazione in memoria centrale,
+per cui nel modello di costo si considera
+principalmente il numero di accessi alle pagine.\\
+Un accesso alla memoria secondaria avviene sempre
+su un'intera pagina, anche quando si vuole leggere
+una sola tupla contenuta al suo interno.\medskip\\
+Il numero complessivo di accessi alle pagine
+necessari per effettuare un'operazione dipende:
+\begin{itemize}
+    \item dal tipo di operazione, ossia lettura
+    oppure scrittura;
+    \item dal numero di tuple delle relazioni
+    coinvolte: più tuple comportano generalmente
+    un maggior numero di pagine;
+    \item dal numero di tuple che possono essere
+    memorizzate in una singola pagina: maggiore
+    è tale numero, minore è il numero di pagine
+    necessarie per memorizzare la relazione.
+\end{itemize}
+Per una generica relazione $R$ si introducono
+le seguenti notazioni:
+\begin{itemize}
+    \item $N_P(R)$: numero di pagine di memoria
+    secondaria occupate dalla relazione $R$;
+    \item $N_{TP}(R)$: numero medio di tuple
+    contenute in una pagina della relazione $R$.
+\end{itemize}
+Indicando con $|R|$ il numero complessivo di tuple
+della relazione, possiamo osservare che:
+\[
+|R|=N_P(R)\cdot N_{TP}(R)
+\]
+Da cui:
+\[
+N_P(R)=\frac{|R|}{N_{TP}(R)}
+\]
+\noindent
+A parità di numero di tuple, aumentando
+$N_{TP}(R)$ diminuisce il numero di pagine
+necessarie per memorizzare la relazione e,
+potenzialmente, il costo delle operazioni.
+\subsubsection{Costo delle operazioni}
+Consideriamo una stima di massima del costo
+delle principali operazioni dell'algebra
+relazionale, assumendo che il costo dominante
+sia quello degli accessi alle pagine di memoria
+secondaria.\medskip\\
+\textbf{Selezione.}
+La selezione su una relazione $R$, effettuata
+mediante una scansione completa della relazione,
+ha costo:
+\[
+C(\sigma(R))=N_P(R)
+\]
+\noindent
+Infatti, per verificare quali tuple soddisfano
+la condizione di selezione, è necessario
+accedere a tutte le pagine di $R$,
+in assenza di indici utilizzabili.\medskip\\
+\textbf{Proiezione.}
+La proiezione su una relazione $R$ ha,
+come costo di scansione:
+\[
+C(\pi(R))=N_P(R)
+\]
+\noindent
+Anche se si vogliono ottenere soltanto alcuni
+attributi della relazione, è comunque necessario
+accedere alle pagine che contengono le tuple.
+L'eventuale eliminazione dei duplicati può
+comportare un costo aggiuntivo.\medskip\\
+\textbf{Join senza indici.}
+Il join tra due relazioni $R$ e $Q$ può essere
+realizzato mediante un doppio ciclo sulle pagine
+delle due relazioni.\\
+In particolare:
+\begin{enumerate}
+    \item per ogni pagina $p_1$ di $R$;
+    \item per ogni pagina $p_2$ di $Q$;
+    \item per ogni tupla $r$ contenuta in $p_1$
+    e per ogni tupla $q$ contenuta in $p_2$;
+    \item se $r$ e $q$ soddisfano la condizione
+    di join, si inserisce la tupla risultante
+    nel risultato.
+\end{enumerate}
+Il costo dominante, secondo la stima
+semplificata adottata, è:
+\[
+C(R\bowtie Q)=N_P(R)\cdot N_P(Q)
+\]
+\noindent
+Infatti, per ogni pagina di $R$ vengono
+esaminate tutte le pagine di $Q$.\medskip\\
+\textbf{Join con indice molto selettivo.}
+Supponiamo che $Q$ possieda un indice molto
+selettivo sull'attributo utilizzato per il join.
+In questo caso, per ogni tupla di $R$ non è
+necessario esaminare tutte le pagine di $Q$,
+ma è possibile individuare direttamente le
+tuple di interesse attraverso l'indice.\\
+Assumendo un costo approssimativo di un accesso
+per ogni ricerca mediante indice, si ottiene:
+\[
+C(R\bowtie Q)=
+N_P(R)+N_P(R)\cdot N_{TP}(R)
+\]
+\noindent
+Dove:
+\begin{itemize}
+    \item $N_P(R)$ rappresenta il costo necessario
+    per leggere tutte le pagine di $R$;
+    \item $N_P(R)\cdot N_{TP}(R)$ rappresenta
+    il numero complessivo di tuple di $R$ e quindi
+    il numero di ricerche effettuate mediante
+    l'indice di $Q$.
+\end{itemize}
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+Supponiamo di avere due relazioni $R$ e $Q$
+caratterizzate dai seguenti valori:
+\[
+N_P(R)=100,\qquad N_{TP}(R)=20
+\]
+\[
+N_P(Q)=500
+\]
+Il numero complessivo di tuple di $R$ è:
+\[
+|R|=100\cdot 20=2000
+\]
+Il costo del join senza indici è:
+\[
+C(R\bowtie Q)=100\cdot 500=50000
+\]
+Il costo del join con un indice molto selettivo
+su $Q$ è invece:
+\[
+C(R\bowtie Q)=100+100\cdot 20=2100
+\]
+\noindent
+In questo esempio, l'utilizzo dell'indice
+consente di ridurre notevolmente il numero
+di accessi alla memoria secondaria.
+\subsection*{Criteri generali per individuare
+potenziali problemi di efficienza}
+Esistono alcune caratteristiche delle relazioni
+e delle operazioni che permettono di individuare
+potenziali problemi di efficienza:
+\begin{itemize}
+    \item \textbf{Relazioni con molte tuple:}
+    occupano generalmente molte pagine di memoria
+    secondaria, aumentando il costo delle operazioni.
+    \item \textbf{Relazioni con molti attributi:}
+    ogni tupla occupa più spazio e quindi una pagina
+    può contenere meno tuple. Di conseguenza,
+    aumenta il numero di pagine della relazione.
+    \item \textbf{Attributi con molti valori nulli:}
+    possono comportare uno spreco di spazio,
+    riducendo il numero di tuple memorizzabili
+    in una pagina.
+    \item \textbf{Proiezioni:} possono essere costose
+    quando una pagina contiene poche tuple e,
+    soprattutto, quando è necessario eliminare
+    i duplicati.
+    \item \textbf{Join:} sono generalmente operazioni
+    costose, poiché richiedono l'accesso a più
+    relazioni e il confronto delle rispettive tuple.
+    \item \textbf{Verifica dei vincoli:} può essere
+    costosa, poiché durante gli aggiornamenti
+    è necessario verificare che i vincoli
+    continuino ad essere soddisfatti.
+\end{itemize}
+Per una relazione $R$ rilevante, ossia contenente
+molte tuple, si cerca di mantenere basso il valore
+di $N_P(R)$, eventualmente aumentando il valore
+di $N_{TP}(R)$.\\
+A tale scopo si possono adottare due strategie
+fondamentali:
+\begin{itemize}
+    \item \textbf{Decomporre le relazioni:}
+    per ridurre la dimensione delle singole
+    relazioni e il numero di pagine da accedere
+    durante determinate operazioni;
+    \item \textbf{Accorpare le relazioni:}
+    per evitare l'esecuzione di join costosi.
+\end{itemize}
+Le due strategie sono in un certo senso opposte:
+la decomposizione può introdurre la necessità
+di effettuare nuovi join, mentre l'accorpamento
+può aumentare la dimensione delle tuple.\\
+La scelta dipende quindi dalle operazioni
+effettuate più frequentemente dall'applicazione.
+\subsection{Operazioni di ristrutturazione
+dello schema logico}
+La ristrutturazione dello schema logico si effettua
+applicando iterativamente una serie di operazioni
+sulle relazioni dello schema.\\
+Si distinguono due categorie principali
+di operazioni:
+\begin{itemize}
+    \item \textbf{Operazioni di decomposizione:}
+    spezzano una relazione in due relazioni,
+    con l'obiettivo di ottenere una maggiore
+    efficienza rispetto alla relazione originaria.
+    Si distinguono in:
+    \begin{itemize}
+        \item decomposizione verticale;
+        \item decomposizione orizzontale;
+        \item decomposizione mista.
+    \end{itemize}
+    \item \textbf{Operazioni di accorpamento:}
+    uniscono due relazioni per ottenere
+    una relazione più efficiente.
+    Si distinguono in:
+    \begin{itemize}
+        \item accorpamento per evitare join;
+        \item accorpamento per eliminare
+        relazioni inutili;
+        \item accorpamento per eliminare
+        attributi inutili.
+    \end{itemize}
+\end{itemize}
+In entrambi i casi, le relazioni originarie
+possono essere ricostruite mediante la
+definizione di opportune \textbf{viste (view)}.\\
+Le operazioni di ristrutturazione devono
+preservare le informazioni e i vincoli
+dello schema originario.\\
+Nel seguito, con $\underline{K}$ si indica
+una chiave della relazione, che può essere
+costituita da uno o più attributi.\medskip\\
+Esistono anche altre operazioni di
+ristrutturazione, come quelle che introducono
+volontariamente delle ridondanze per migliorare
+l'efficienza di determinate operazioni.
+Per semplicità, tali operazioni non verranno
+considerate.
+\subsection{Operazioni di decomposizione}
+Le operazioni di decomposizione consentono
+di suddividere una relazione in più relazioni
+per migliorare l'efficienza della base di dati.
+Si distinguono tre tipologie:
+\begin{itemize}
+    \item \textbf{Verticale:} suddivide gli attributi
+    della relazione, mantenendo la chiave in
+    entrambe le relazioni risultanti.
+    Viene utilizzata per facilitare l'accesso
+    mediante selezioni e proiezioni oppure
+    per motivi di normalizzazione.
+    \item \textbf{Orizzontale:} suddivide le tuple
+    della relazione in gruppi, mantenendo
+    gli stessi attributi.
+    Viene utilizzata per facilitare l'accesso
+    mediante selezioni.
+    \item \textbf{Mista:} combina la decomposizione
+    verticale e quella orizzontale.
+    Viene utilizzata principalmente per
+    eliminare i valori nulli.
+\end{itemize}
+\subsubsection{Decomposizione verticale
+per facilitare l'accesso}
+La decomposizione verticale consiste nel
+suddividere gli attributi di una relazione
+in due gruppi, mantenendo in entrambe
+le relazioni la chiave originaria.\\
+Consideriamo una relazione:
+\[
+R(\underline{K},\alpha,\beta)
+\]
+dove $\alpha$ e $\beta$ rappresentano due
+insiemi disgiunti di attributi e $K$
+rappresenta la chiave della relazione.\\
+La decomposizione verticale produce:
+\[
+R_1(\underline{K},\alpha)
+\qquad
+R_2(\underline{K},\beta)
+\]
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{../images/log54.png}
+    %\caption{caption}
+    %\label{label}
+\end{figure}
+\noindent
+Le due relazioni possono essere ottenute
+mediante le seguenti proiezioni:
+\[
+R_1=\pi_{K,\alpha}(R)
+\qquad
+R_2=\pi_{K,\beta}(R)
+\]
+\noindent
+La decomposizione viene effettuata sempre
+sulla chiave, in modo da poter ricostruire
+correttamente la relazione originaria,
+associando le tuple delle due relazioni
+attraverso il valore di $K$.\medskip\\
+\textbf{Vincoli dello schema ristrutturato.}
+Per garantire l'equivalenza con lo schema
+originario si introducono i seguenti vincoli:
+\[
+\begin{aligned}
+\text{foreign key:}\quad
+&R_1[K]\subseteq R_2[K]\\
+\text{foreign key:}\quad
+&R_2[K]\subseteq R_1[K]
+\end{aligned}
+\]
+\noindent
+I due vincoli garantiscono che ogni tupla
+di $R_1$ abbia esattamente una tupla
+corrispondente in $R_2$ e viceversa.\\
+In particolare:
+\[
+R_1[K]=R_2[K]
+\]
+\noindent
+I vincoli di inclusione da e verso $R$
+che coinvolgono la chiave $K$ possono
+essere riformulati su $R_1$ oppure su $R_2$,
+poiché entrambe contengono gli stessi
+valori della chiave.\\
+Tutti gli altri vincoli che coinvolgono
+$R$ devono essere opportunamente riformulati,
+considerando la posizione degli attributi
+nelle nuove relazioni.\medskip\\
+\textbf{Quando si applica.}
+La decomposizione verticale è conveniente
+quando gli accessi agli attributi $\alpha$
+avvengono prevalentemente in modo separato
+rispetto agli accessi agli attributi $\beta$.\\
+Le due relazioni hanno lo stesso numero
+di tuple della relazione originaria:
+\[
+|R_1|=|R_2|=|R|
+\]
+Tuttavia, le tuple delle nuove relazioni
+hanno una dimensione inferiore, per cui
+generalmente:
+\[
+N_{TP}(R_1)>N_{TP}(R)
+\]
+\[
+N_{TP}(R_2)>N_{TP}(R)
+\]
+Di conseguenza, si tende ad ottenere:
+\[
+N_P(R_1)<N_P(R)
+\]
+\[
+N_P(R_2)<N_P(R)
+\]
+\noindent
+Le operazioni che coinvolgono soltanto
+uno dei due gruppi di attributi possono
+quindi essere eseguite accedendo a un
+numero inferiore di pagine.\medskip\\
+\textbf{Ricostruzione della relazione originaria.}
+La relazione $R$ può essere ricostruita
+mediante una vista che effettua il join
+tra $R_1$ e $R_2$ sulla chiave $K$:
+\[
+R=R_1\bowtie_{R_1.K=R_2.K}R_2
+\]
+\noindent
+Affinché la decomposizione sia vantaggiosa,
+la necessità di ricostruire la relazione
+originaria mediante il join deve essere rara.\\
+In caso contrario, il costo dei join potrebbe
+superare il beneficio ottenuto dalla
+riduzione del numero di pagine.\bigskip\\
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+Consideriamo il seguente schema relazionale:
+\begin{flushleft}
+$\text{Immobile}(\underline{\text{Codice}}, \text{Particella},\text{Zona},\text{Indirizzo}, \text{Città},\text{Mq},
+\text{NumVani},\text{Valore})$\\
+$\quad\text{foreign key: }
+\text{Immobile}[\text{Città}]
+\subseteq\text{Città}[\text{Cod}]$\\
+$\text{Agenzia}(\underline{\text{CodiceAg}},
+\text{Immobile})$\\
+$\quad\text{foreign key: }
+\text{Agenzia}[\text{Immobile}]
+\subseteq\text{Immobile}[\text{Codice}]$
+\end{flushleft}
+Supponiamo che gli accessi ai dati catastali
+degli immobili avvengano prevalentemente
+in modo separato rispetto agli accessi
+ai dati commerciali.\\
+Possiamo distinguere:
+\begin{itemize}
+    \item dati catastali: Particella, Zona,
+    Indirizzo e Città;
+    \item dati commerciali: Mq, NumVani e Valore.
+\end{itemize}
+Applichiamo quindi la decomposizione verticale
+alla relazione Immobile, mantenendo Codice
+come chiave di entrambe le relazioni.\\
+Otteniamo il seguente schema ristrutturato:
+\begin{flushleft}
+$\text{ImmobileCatasto}(\underline{\text{Codice}},
+\text{Particella},\text{Zona}, \text{Indirizzo},\text{Città})$\\
+$\quad\text{foreign key: }
+\text{ImmobileCatasto}[\text{Città}]
+\subseteq\text{Città}[\text{Cod}]$\\
+$\quad\text{foreign key: }
+\text{ImmobileCatasto}[\text{Codice}]
+\subseteq
+\text{ImmobileComm}[\text{Codice}]$\medskip\\
+$\text{ImmobileComm}(\underline{\text{Codice}},
+\text{Mq},\text{NumVani},\text{Valore})$\\
+$\quad\text{foreign key: }
+\text{ImmobileComm}[\text{Codice}]
+\subseteq
+\text{ImmobileCatasto}[\text{Codice}]$\medskip\\
+$\text{Agenzia}(\underline{\text{CodiceAg}},
+\text{Immobile})$\\
+$\quad\text{foreign key: }
+\text{Agenzia}[\text{Immobile}]
+\subseteq
+\text{ImmobileCatasto}[\text{Codice}]$
+\end{flushleft}
+Le foreign key reciproche tra ImmobileCatasto
+e ImmobileComm garantiscono che ogni immobile
+possieda sia i dati catastali sia quelli
+commerciali.\\
+La foreign key di Agenzia può essere
+riformulata verso ImmobileCatasto oppure
+verso ImmobileComm, poiché entrambe
+contengono gli stessi codici.\\
+La relazione Immobile originaria può essere
+ricostruita mediante un equi-join
+sull'attributo Codice:
+\[
+\text{Immobile}=
+\text{ImmobileCatasto}
+\bowtie_{\text{Codice}}
+\text{ImmobileComm}
+\]
+\noindent
+La corrispondente vista SQL è:
+\begin{verbatim}
+CREATE VIEW Immobile AS
+SELECT IC.Codice, IC.Particella, IC.Zona,
+       IC.Indirizzo, IC.Citta,
+       IM.Mq, IM.NumVani, IM.Valore
+FROM ImmobileCatasto IC
+JOIN ImmobileComm IM
+ON IC.Codice = IM.Codice;
+\end{verbatim}
+\subsection{Decomposizione orizzontale
+per facilitare l'accesso}
+La decomposizione orizzontale consiste
+nel suddividere le tuple di una relazione
+in due o più gruppi, detti \textbf{fasce},
+mantenendo invariato l'insieme degli attributi.\\
+Consideriamo una relazione:
+\[
+R(\underline{K_1},\alpha)
+\]
+La decomposizione orizzontale produce:
+\[
+R_1(\underline{K_1},\alpha)
+\qquad
+R_2(\underline{K_1},\alpha)
+\]
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{../images/log55.png}
+    %\caption{caption}
+    %\label{label}
+\end{figure}
+\noindent
+A differenza della decomposizione verticale,
+in questo caso non vengono suddivisi gli
+attributi, ma le tuple della relazione.\\
+Le due relazioni possono essere ottenute
+mediante due operazioni di selezione:
+\[
+R_1=\sigma_{C_1}(R)
+\qquad
+R_2=\sigma_{C_2}(R)
+\]
+dove $C_1$ e $C_2$ rappresentano le condizioni
+che individuano le due fasce.\\
+Le condizioni devono garantire che tutte
+le tuple della relazione originaria siano
+presenti in almeno una delle relazioni
+risultanti.\medskip\\
+\textbf{Vincolo di disgiunzione.}
+Se le due fasce sono disgiunte, per evitare
+errori durante l'inserimento delle tuple
+occorre garantire:
+\[
+R_1[K_1]\cap R_2[K_1]=\emptyset
+\]
+\noindent
+Questo vincolo garantisce che una stessa
+chiave non possa comparire contemporaneamente
+nelle due relazioni.\\
+La sola presenza della chiave primaria
+in entrambe le relazioni non sarebbe
+sufficiente, poiché essa garantisce
+l'unicità soltanto all'interno della
+singola relazione.\medskip\\
+\textbf{Vincoli dello schema ristrutturato.}
+I vincoli dello schema originario devono
+essere riformulati secondo le seguenti regole:
+\begin{itemize}
+    \item i vincoli di inclusione \textbf{da $R$}
+    diventano vincoli di inclusione da $R_1$
+    e da $R_2$;
+    \item i vincoli di inclusione \textbf{verso $R$}
+    diventano vincoli di inclusione verso
+    l'unione di $R_1$ e $R_2$;
+    \item tutti gli altri vincoli che coinvolgono
+    $R$ devono essere opportunamente riformulati.
+\end{itemize}
+Ad esempio, un vincolo originario del tipo:
+\[
+R[A]\subseteq S[B]
+\]
+diventa:
+\[
+R_1[A]\subseteq S[B]
+\]
+\[
+R_2[A]\subseteq S[B]
+\]
+\noindent
+Un vincolo originario del tipo:
+\[
+S[B]\subseteq R[K_1]
+\]
+diventa invece:
+\[
+S[B]\subseteq R_1[K_1]\cup R_2[K_1]
+\]
+\noindent
+Quest'ultimo è generalmente un vincolo
+esterno, poiché una normale foreign key
+SQL non può referenziare l'unione di
+due tabelle.\medskip\\
+\textbf{Quando si applica.}
+La decomposizione orizzontale è conveniente
+quando gli accessi alle tuple di una fascia
+avvengono prevalentemente in modo separato
+rispetto agli accessi alle tuple dell'altra
+fascia.\\
+Nel caso di fasce disgiunte ed esaustive:
+\[
+|R|=|R_1|+|R_2|
+\]
+\noindent
+Poiché le tuple mantengono la stessa
+struttura, il numero medio di tuple
+per pagina rimane approssimativamente
+invariato:
+\[
+N_{TP}(R_1)\approx N_{TP}(R_2)
+\approx N_{TP}(R)
+\]
+\noindent
+Tuttavia, poiché ciascuna relazione contiene
+soltanto una parte delle tuple originarie,
+generalmente si ottiene:
+\[
+N_P(R_1)<N_P(R)
+\]
+\[
+N_P(R_2)<N_P(R)
+\]
+\noindent
+Le operazioni che riguardano una singola
+fascia possono quindi essere effettuate
+accedendo a un numero inferiore di pagine.\medskip\\
+\textbf{Ricostruzione della relazione originaria.}
+La relazione $R$ può essere ricostruita
+mediante una vista che calcola l'unione
+delle due relazioni:
+\[
+R=R_1\cup R_2
+\]
+\noindent
+A differenza della decomposizione verticale,
+non è necessario effettuare un join.\medskip\\
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+Consideriamo il seguente schema relazionale:
+\begin{flushleft}
+$\text{Telefonata}(\underline{\text{Codice}},
+\text{OrarioInizio},\text{OrarioFine},\text{UtenzaInvio},
+\text{UtenzaDestinazione})$\\
+$\quad\text{foreign key: }
+\text{Telefonata}[\text{UtenzaInvio}]
+\subseteq\text{Utenza}[\text{Cod}]$\\
+$\quad\text{foreign key: }
+\text{Telefonata}[\text{UtenzaDestinazione}]
+\subseteq\text{Utenza}[\text{Cod}]$\medskip\\
+$\text{Centrale}(\underline{\text{Codice},
+\text{Telefonata}})$\\
+$\quad\text{foreign key: }
+\text{Centrale}[\text{Telefonata}]
+\subseteq\text{Telefonata}[\text{Codice}]$
+\end{flushleft}
+Supponiamo che gli accessi alle telefonate
+avvengano prevalentemente per fasce orarie,
+determinate dall'orario di inizio della
+telefonata:
+\begin{itemize}
+    \item telefonate effettuate di giorno;
+    \item telefonate effettuate di sera;
+    \item telefonate effettuate di notte.
+\end{itemize}
+Applichiamo due volte in cascata la
+decomposizione orizzontale, ottenendo
+tre relazioni con la stessa struttura:
+\begin{flushleft}
+$\text{TelefonataGiorno}(\underline{\text{Codice}},
+\text{OrarioInizio},\text{OrarioFine},\text{UtenzaInvio},
+\text{UtenzaDestinazione})$\\
+$\quad\text{foreign key: }
+\text{TelefonataGiorno}[\text{UtenzaInvio}]
+\subseteq\text{Utenza}[\text{Cod}]$\\
+$\quad\text{foreign key: }
+\text{TelefonataGiorno}[\text{UtenzaDestinazione}]
+\subseteq
+\text{Utenza}[\text{Cod}]$\medskip\\
+$\text{TelefonataSera}(\underline{\text{Codice}},
+\text{OrarioInizio},\text{OrarioFine},\text{UtenzaInvio},
+\text{UtenzaDestinazione})$\\
+$\quad\text{foreign key: }
+\text{TelefonataSera}[\text{UtenzaInvio}]
+\subseteq\text{Utenza}[\text{Cod}]$\\
+$\quad\text{foreign key: }
+\text{TelefonataSera}[\text{UtenzaDestinazione}]
+\subseteq
+\text{Utenza}[\text{Cod}]$\medskip\\
+$\text{TelefonataNotte}(\underline{\text{Codice}},
+\text{OrarioInizio},\text{OrarioFine},\text{UtenzaInvio},
+\text{UtenzaDestinazione})$\\
+$\quad\text{foreign key: }
+\text{TelefonataNotte}[\text{UtenzaInvio}]
+\subseteq\text{Utenza}[\text{Cod}]$\\
+$\quad\text{foreign key: }
+\text{TelefonataNotte}[\text{UtenzaDestinazione}]
+\subseteq
+\text{Utenza}[\text{Cod}]$\medskip\\
+$\text{Centrale}(\underline{\text{Codice},
+\text{Telefonata}})$
+\end{flushleft}
+È necessario introdurre opportuni vincoli
+sull'attributo OrarioInizio, affinché ogni
+telefonata venga inserita nella fascia
+oraria corretta.\\
+Inoltre, i valori della chiave Codice
+devono essere disgiunti a coppie:
+\[
+\begin{aligned}
+&\text{TelefonataGiorno}[\text{Codice}]
+\cap\text{TelefonataSera}[\text{Codice}]
+=\emptyset\\
+&\text{TelefonataGiorno}[\text{Codice}]
+\cap\text{TelefonataNotte}[\text{Codice}]
+=\emptyset\\
+&\text{TelefonataSera}[\text{Codice}]
+\cap\text{TelefonataNotte}[\text{Codice}]
+=\emptyset
+\end{aligned}
+\]
+\noindent
+I vincoli sulle fasce orarie garantiscono
+la corretta collocazione delle telefonate,
+mentre i vincoli sulle chiavi garantiscono
+l'unicità globale del codice.\\
+La foreign key originaria di Centrale
+deve essere sostituita dal seguente
+vincolo esterno:
+\[
+\begin{aligned}
+\text{Centrale}[\text{Telefonata}]
+\subseteq\;&
+\text{TelefonataGiorno}[\text{Codice}]\\
+&\cup\text{TelefonataSera}[\text{Codice}]\\
+&\cup\text{TelefonataNotte}[\text{Codice}]
+\end{aligned}
+\]
+\noindent
+Infatti, una telefonata associata a una
+centrale può appartenere a una qualsiasi
+delle tre fasce orarie.\\
+La relazione Telefonata originaria può
+essere ricostruita mediante la seguente
+vista SQL:
+\begin{verbatim}
+CREATE VIEW Telefonata AS
+SELECT *
+FROM TelefonataGiorno
+UNION
+SELECT *
+FROM TelefonataSera
+UNION
+SELECT *
+FROM TelefonataNotte;
+\end{verbatim}
+\noindent
+Poiché le tre fasce sono disgiunte,
+è possibile utilizzare anche UNION ALL,
+evitando il costo dell'eliminazione
+dei duplicati.
+\subsection{Decomposizione mista
+per evitare valori nulli}
+La decomposizione mista consiste nella
+combinazione della decomposizione verticale
+e della decomposizione orizzontale.
+Il suo obiettivo principale è eliminare
+i valori nulli presenti negli attributi
+opzionali.\\
+Consideriamo una relazione:
+\[
+R(\underline{K},A^*,\beta)
+\]
+dove:
+\begin{itemize}
+    \item $K$ rappresenta la chiave;
+    \item $A^*$ rappresenta un attributo opzionale,
+    che può assumere valori nulli;
+    \item $\beta$ rappresenta l'insieme
+    degli altri attributi.
+\end{itemize}
+Supponiamo che l'attributo $A$ contenga
+molti valori nulli e che si voglia
+eliminare la loro memorizzazione.\\
+Si applicano le seguenti operazioni:
+\begin{enumerate}
+    \item si effettua una decomposizione verticale,
+    ottenendo:
+    \[
+    R_1(\underline{K},A^*)
+    \qquad
+    R_2(\underline{K},\beta)
+    \]
+    \item si effettua una decomposizione
+    orizzontale di $R_1$, separando le tuple
+    con valori nulli in $A$ da quelle con
+    valori non nulli;
+    \item si elimina la parte di $R_1$
+    contenente valori nulli in $A$, poiché
+    non contiene informazioni aggiuntive
+    rispetto a quelle presenti in $R_2$.
+\end{enumerate}
+Si ottiene quindi:
+\[
+R_1(\underline{K},A)
+\qquad
+R_2(\underline{K},\beta)
+\]
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{../images/log56.png}
+    %\caption{caption}
+    %\label{label}
+\end{figure}
+\noindent
+Formalmente, le due relazioni ottenute sono:
+\[
+R_1=\pi_{K,A}
+(\sigma_{A\ \text{IS NOT NULL}}(R))
+\]
+\[
+R_2=\pi_{K,\beta}(R)
+\]
+\noindent
+La relazione $R_2$ contiene tutte le chiavi
+della relazione originaria, mentre $R_1$
+contiene soltanto le chiavi delle tuple
+per cui l'attributo $A$ assume un valore
+non nullo.\\
+È possibile ottenere uno schema equivalente
+anche effettuando prima una decomposizione
+orizzontale e successivamente una
+decomposizione verticale.\medskip\\
+\textbf{Vincoli dello schema ristrutturato.}
+Si introduce il seguente vincolo:
+\[
+\text{foreign key:}\quad
+R_1[K]\subseteq R_2[K]
+\]
+\noindent
+Il vincolo garantisce che ogni tupla
+di $R_1$ corrisponda a una tupla
+effettivamente presente in $R_2$.\\
+A differenza della decomposizione verticale,
+non viene introdotta la foreign key inversa:
+\[
+R_2[K]\subseteq R_1[K]
+\]
+\noindent
+Infatti, non tutte le tuple di $R_2$
+devono necessariamente possedere un valore
+per l'attributo $A$.\\
+L'assenza di una chiave in $R_1$ rappresenta
+implicitamente l'assenza del valore di $A$
+nella relazione originaria.\\
+Inoltre, l'attributo $A$ diventa obbligatorio
+in $R_1$, poiché questa relazione contiene
+soltanto tuple con valori non nulli in $A$.\\
+I vincoli di inclusione da e verso $R$
+che coinvolgono la chiave vengono
+riformulati da e verso $R_2$, poiché:
+\[
+R_2[K]=R[K]
+\]
+\noindent
+Tutti gli altri vincoli che coinvolgono
+$R$ devono essere opportunamente riformulati.\medskip\\
+\textbf{Quando si applica.}
+La decomposizione mista è conveniente
+quando una relazione contiene molti
+valori nulli in uno o più attributi
+opzionali.\\
+Il numero di tuple delle due relazioni
+soddisfa:
+\[
+|R_1|\leq |R_2|=|R|
+\]
+\noindent
+In particolare, se sono presenti valori
+nulli in $A$, si ha:
+\[
+|R_1|<|R_2|
+\]
+\noindent
+La decomposizione consente generalmente
+di ottenere:
+\[
+N_P(R_1)<N_P(R)
+\]
+\[
+N_P(R_2)<N_P(R)
+\]
+\noindent
+Il vantaggio deriva sia dalla riduzione
+della dimensione delle tuple sia dalla
+mancata memorizzazione delle tuple
+contenenti valori nulli in $R_1$.\medskip\\
+\textbf{Ricostruzione della relazione originaria.}
+La relazione $R$ può essere ricostruita
+mediante una vista che effettua un
+\textbf{join esterno} sulla chiave $K$,
+preservando tutte le tuple di $R_2$:
+\[
+R=R_2\ \text{LEFT OUTER JOIN}_{K}\ R_1
+\]
+\noindent
+Per le tuple di $R_2$ che non possiedono
+una corrispondente tupla in $R_1$,
+il join esterno introduce automaticamente
+un valore nullo per l'attributo $A$.\\
+Non è possibile utilizzare un semplice
+inner join, poiché verrebbero perse tutte
+le tuple per cui $A$ era originariamente
+nullo.\medskip\\
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+Consideriamo il seguente schema relazionale:
+\begin{flushleft}
+$\text{Persona}(\underline{\text{CodFiscale}},
+\text{CittàNascita},\text{NumTel}^*,\text{DataMatrimonio}^*)$\\
+$\quad\text{foreign key: }
+\text{Persona}[\text{CittàNascita}]
+\subseteq\text{Città}[\text{Cod}]$\medskip\\
+$\text{Città}(\underline{\text{Cod}},
+\text{Sindaco})$\\
+$\quad\text{foreign key: }
+\text{Città}[\text{Sindaco}]
+\subseteq\text{Persona}[\text{CodFiscale}]$
+\end{flushleft}
+Gli attributi NumTel e DataMatrimonio
+sono opzionali. Infatti, una persona
+potrebbe non possedere un numero di
+telefono oppure potrebbe non essere
+sposata.\\
+Supponiamo di voler evitare la presenza
+di valori nulli nella relazione Persona.\\
+Applichiamo due volte in cascata la
+decomposizione mista, una volta per
+NumTel e una volta per DataMatrimonio.\\
+Otteniamo il seguente schema ristrutturato:
+\begin{flushleft}
+$\text{Persona}(\underline{\text{CodFiscale}},
+\text{CittàNascita})$\\
+$\quad\text{foreign key: }
+\text{Persona}[\text{CittàNascita}]
+\subseteq\text{Città}[\text{Cod}]$\medskip\\
+$\text{PersonaConTelefono}(
+\underline{\text{CodFiscale}},\text{NumTel})$\\
+$\quad\text{foreign key: }
+\text{PersonaConTelefono}[\text{CodFiscale}]
+\subseteq
+\text{Persona}[\text{CodFiscale}]$\medskip\\
+$\text{PersonaSposata}(
+\underline{\text{CodFiscale}},
+\text{DataMatrimonio})$\\
+$\quad\text{foreign key: }
+\text{PersonaSposata}[\text{CodFiscale}]
+\subseteq
+\text{Persona}[\text{CodFiscale}]$\medskip\\
+$\text{Città}(\underline{\text{Cod}},
+\text{Sindaco})$\\
+$\quad\text{foreign key: }
+\text{Città}[\text{Sindaco}]
+\subseteq\text{Persona}[\text{CodFiscale}]$
+\end{flushleft}
+La relazione Persona contiene tutte
+le persone, mentre:
+\begin{itemize}
+    \item PersonaConTelefono contiene soltanto
+    le persone che possiedono un numero
+    di telefono;
+    \item PersonaSposata contiene soltanto
+    le persone sposate.
+\end{itemize}
+Gli attributi NumTel e DataMatrimonio
+diventano obbligatori nelle rispettive
+relazioni.\\
+Le due foreign key verso Persona garantiscono
+che ogni persona con telefono e ogni persona
+sposata siano effettivamente presenti nella
+relazione Persona.\\
+Non vengono introdotte foreign key inverse,
+poiché non tutte le persone devono
+necessariamente possedere un telefono
+oppure essere sposate.\\
+La relazione Città e la sua foreign key
+rimangono invariate, poiché la relazione
+Persona continua a contenere tutti
+i codici fiscali originari.\\
+La relazione Persona originaria può essere
+ricostruita mediante due left outer join:
+\begin{verbatim}
+CREATE VIEW PersonaCompleta AS
+SELECT P.CodFiscale, P.CittaNascita,
+       PT.NumTel, PS.DataMatrimonio
+FROM Persona P
+LEFT JOIN PersonaConTelefono PT
+ON P.CodFiscale = PT.CodFiscale
+LEFT JOIN PersonaSposata PS
+ON P.CodFiscale = PS.CodFiscale;
+\end{verbatim}
+\noindent
+In questo modo, i valori nulli non vengono
+memorizzati negli attributi NumTel e
+DataMatrimonio delle tabelle ristrutturate,
+ma vengono ricostruiti soltanto quando
+si accede alla vista.
