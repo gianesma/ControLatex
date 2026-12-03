@@ -1601,18 +1601,18 @@ richiedono che entrambe le componenti siano vere. Le formule di
 tipo $\beta$ richiedono che almeno una delle due sia vera.
 
 \begin{center}
-\begin{tabular}{lll@{\qquad}lll}
-    \toprule
-    $\alpha$ & $\alpha_1$ & $\alpha_2$ &
-    $\beta$ & $\beta_1$ & $\beta_2$\\
-    \midrule
-    $\varphi\wedge\psi$ & $\varphi$ & $\psi$ &
-    $\varphi\vee\psi$ & $\varphi$ & $\psi$\\
-    $\neg(\varphi\vee\psi)$ & $\neg\varphi$ & $\neg\psi$ &
-    $\neg(\varphi\wedge\psi)$ & $\neg\varphi$ & $\neg\psi$\\
-    $\neg(\varphi\to\psi)$ & $\varphi$ & $\neg\psi$ &
-    $\varphi\to\psi$ & $\neg\varphi$ & $\psi$\\
-    \bottomrule
+\begin{tabular}{|c|ccc|cccc|}
+    \hline
+    \textbf{Regola} & $\alpha$ & $\alpha_1$ & $\alpha_2$ &
+    &  $\beta$ & $\beta_1$ & $\beta_2$ \\
+    \hline
+    & $\varphi\wedge\psi$ & $\varphi$ & $\psi$ &
+    & $\varphi\vee\psi$ & $\varphi$ & $\psi$\\
+    & $\neg(\varphi\vee\psi)$ & $\neg\varphi$ & $\neg\psi$ &
+    & $\neg(\varphi\wedge\psi)$ & $\neg\varphi$ & $\neg\psi$\\
+    & $\neg(\varphi\to\psi)$ & $\varphi$ & $\neg\psi$ &
+    & $\varphi\to\psi$ & $\neg\varphi$ & $\psi$\\
+    \hline
 \end{tabular}
 \end{center}
 
@@ -1696,7 +1696,7 @@ ramo con $Q\wedge R$. Aggiunti $Q$ e $R$ al secondo ramo,
 $\neg Q\vee\neg R$ apre due alternative, che si chiudono
 rispettivamente per la presenza di $Q$ e di $R$
 
-\subsection{Correttezza e completezza}
+\subsection{Correttezza e completezza (NN)}
 Un ramo è \textbf{soddisfacibile} se esiste un'interpretazione
 che rende vere tutte le formule che vi compaiono. Le regole
 $\alpha$ e di doppia negazione conservano ogni modello del ramo,
@@ -1902,3 +1902,4 @@ $A$ e $B$ hanno valori diversi.
           fra $p\to q$ e $\neg q\to\neg p$ e infine fra
           $(p\vee q)\wedge(p\vee\neg q)$ e $p$
 \end{itemize}
+DA FARE
