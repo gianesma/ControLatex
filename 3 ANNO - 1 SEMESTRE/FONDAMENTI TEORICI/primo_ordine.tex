@@ -1,16 +1,610 @@
 \chapter{Logica del primo ordine}
-
-
 \section{Introduzione}
-% Introduzione: disprezzo della logica proposizionale -> espressività limitata della logica proposizionale
+\noindent La logica proposizionale permette di rappresentare fatti e di combinarli attraverso i connettivi, ma considera ogni proposizione atomica come un blocco indivisibile. Ad esempio, possiamo rappresentare le frasi ``Maria è una persona'', ``Giovanni è una persona'' e ``Maria è mortale'' con tre lettere proposizionali diverse, ma in questo modo perdiamo la loro struttura interna: non risulta che le prime due attribuiscono la stessa proprietà a individui diversi, oppure che la prima e la terza parlano della stessa persona.
 
+\noindent Un altro limite emerge quando vogliamo esprimere frasi come ``tutte le persone sono mortali'' oppure ``esiste una persona che è una spia''. Non vogliamo elencare una proposizione per ogni individuo, ma esprimere una proprietà che riguarda tutti gli individui oppure almeno uno di essi.\smallskip
 
+\noindent La \textbf{logica del primo ordine}, indicata anche con \textbf{FOL} (\textit{First Order Logic}), introduce una rappresentazione del mondo basata su:
+\begin{itemize}
+    \item \textbf{Oggetti individuali}, ai quali possiamo riferirci attraverso le \textbf{costanti}, come $maria$, $giovanni$ oppure $0$
+    \item \textbf{Funzioni}, che permettono di individuare un oggetto a partire da altri oggetti, come $padreDi(luca)$
+    \item \textbf{Proprietà e relazioni}, rappresentate dai \textbf{predicati}, come quelli che esprimono l'essere una persona oppure l'essere fratelli
+    \item \textbf{Variabili e quantificatori}, che permettono di parlare di oggetti generici, di tutti gli oggetti o dell'esistenza di un oggetto
+\end{itemize}
+\noindent La differenza fondamentale è che ora possiamo riconoscere gli oggetti che compaiono nelle frasi e le relazioni che li collegano. Ad esempio:
+\[
+Persona(maria) \qquad Persona(giovanni) \qquad Mortale(maria)
+\]
+\[
+Fratelli(maria,giovanni)
+\]
+\noindent Il \textbf{quantificatore universale} $\forall$ si legge ``per ogni'', mentre il \textbf{quantificatore esistenziale} $\exists$ si legge ``esiste almeno un''. Le frasi precedenti diventano:
+\[
+\begin{aligned}
+&\forall x\,(Persona(x)\to Mortale(x)) &&\text{tutte le persone sono mortali}\\
+&\exists x\,(Persona(x)\wedge Spia(x)) &&\text{esiste una persona che è una spia}\\
+&Italiano(padreDi(luca)) &&\text{il padre di Luca è italiano}
+\end{aligned}
+\]
+\noindent Se il dominio comprende soltanto numeri naturali, ``ogni numero è pari oppure dispari'' si scrive $\forall x\,(Pari(x)\vee Dispari(x))$; se il dominio contiene anche altri oggetti, bisogna specificare la restrizione:
+\[
+\forall x\,(Naturale(x)\to (Pari(x)\vee Dispari(x)))
+\]
+\noindent Inoltre, da $Persona(maria)$ e $\forall x\,(Persona(x)\to Mortale(x))$ possiamo inferire $Mortale(maria)$, proprio perché riconosciamo che la regola generale si applica all'individuo Maria. Si parla di \textbf{primo ordine} perché i quantificatori riguardano gli individui del dominio, senza quantificare direttamente su proprietà, relazioni o funzioni.
 
-% Definizione logica del primo ordine, costanti e predicati 
-% Quantificatori universali e variabili con esempi
-%Sintassi della logica del primo ordine
-% Funzioni 
-% Simboli logici (già usati nella logica proposizionale) e simboli non logici (costanti, funzioni, predicati...)
-% Termini e formule ben formate (con esempi)
-% Semantica della logica del primo ordine, interpretazione del primo ordine,  
-% Interpretazioni della logica del primo ordine
+\section{Sintassi della logica del primo ordine}
+\subsection{Alfabeto e arità}
+\noindent Come nella logica proposizionale, dobbiamo distinguere la \textbf{sintassi}, che stabilisce quali espressioni possiamo costruire, dalla \textbf{semantica}, che assegna loro un significato.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+L'\textbf{alfabeto del primo ordine} comprende:
+\begin{itemize}
+    \item \textbf{Simboli non logici}: insiemi numerabili di costanti $c_1,c_2,\ldots$, simboli di funzione $f_1,f_2,\ldots$ e simboli di predicato $P_1,P_2,\ldots$
+    \item \textbf{Simboli logici}: le costanti logiche $\bot,\top$, i connettivi $\neg,\wedge,\vee,\to,\equiv$, i quantificatori $\forall,\exists$, un insieme numerabile di variabili e il simbolo di uguaglianza $=$, se previsto dal linguaggio
+    \item \textbf{Simboli separatori}, come parentesi e virgole
+\end{itemize}
+A ogni simbolo di funzione o di predicato è associata un'\textbf{arità}, cioè il numero dei suoi argomenti
+\end{definition}}}\smallskip
+
+\noindent Scriviamo $f/n$ oppure $P/n$ per indicare un simbolo con $n$ argomenti. Le funzioni hanno arità almeno $1$, mentre i predicati possono avere anche arità $0$: in questo caso corrispondono alle lettere della logica proposizionale. Una costante può essere vista come una funzione senza argomenti. Nel seguito consideriamo la logica del primo ordine \textbf{con uguaglianza}.\smallskip
+
+\noindent I simboli non logici dipendono da ciò che vogliamo descrivere, mentre i simboli logici mantengono lo stesso significato. Vediamo due esempi di linguaggi:
+\begin{center}
+\begin{tabular}{|l|l|c|l|}
+\hline
+Dominio & Simbolo & Arità & Significato inteso \\
+\hline
+Aritmetica & $0$ & $0$ & Numero zero \\
+ & $succ$ & $1$ & Successore \\
+ & $+,\,*$ & $2$ & Somma e prodotto \\
+ & $<,\,\leq$ & $2$ & Relazioni d'ordine \\
+\hline
+Stringhe & $\epsilon,\,a,\,b$ & $0$ & Stringa vuota e stringhe di un carattere \\
+ & $concat$ & $2$ & Concatenazione \\
+ & $subst$ & $3$ & Sostituzione di sottostringhe \\
+ & $<,\,Sottostringa$ & $2$ & Ordine alfabetico e contenimento \\
+\hline
+\end{tabular}
+\end{center}
+\noindent Il significato indicato nella tabella è quello che abbiamo in mente quando scegliamo i nomi dei simboli. Formalmente, però, sarà l'\textbf{interpretazione} a stabilire che cosa denotano davvero.
+
+\subsection{Termini e formule ben formate}
+\noindent Dobbiamo distinguere due tipi di espressioni: i \textbf{termini} servono a riferirsi a oggetti, mentre le \textbf{formule} esprimono proprietà che possono essere vere oppure false.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+L'insieme dei \textbf{termini} è definito induttivamente:
+\begin{itemize}
+    \item Ogni costante e ogni variabile è un termine
+    \item Se $t_1,\ldots,t_n$ sono termini e $f/n$ è un simbolo di funzione, allora $f(t_1,\ldots,t_n)$ è un termine
+\end{itemize}
+Sono termini soltanto le espressioni costruite mediante queste regole
+\end{definition}}}\smallskip
+
+\noindent\textit{Esempio.} Se $f_1/2,f_2/3,g/2,h/3$ sono funzioni, $a,b,c$ sono costanti e $x,y,z$ sono variabili, allora sono termini:
+\[
+x \qquad c \qquad f_1(x,c) \qquad f_2(g(x,y),h(x,y,z),y)
+\]
+\noindent Invece $f_1(x)$ non è un termine ben formato, perché la funzione richiede due argomenti.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Le \textbf{formule ben formate} sono definite induttivamente:
+\begin{itemize}
+    \item Se $t_1,t_2$ sono termini, allora $t_1=t_2$ è una formula atomica
+    \item Se $P/n$ è un predicato e $t_1,\ldots,t_n$ sono termini, allora $P(t_1,\ldots,t_n)$ è una formula atomica; se $n=0$, scriviamo semplicemente $P$
+    \item $\bot$ e $\top$ sono formule
+    \item Se $A,B$ sono formule, lo sono anche $\neg A$, $A\wedge B$, $A\vee B$, $A\to B$, $A\equiv B$ e $(A)$
+    \item Se $A$ è una formula e $x$ una variabile, allora $\forall x\,A$ e $\exists x\,A$ sono formule
+\end{itemize}
+Sono formule soltanto le espressioni costruite mediante queste regole
+\end{definition}}}\smallskip
+
+\noindent\textit{Esempio.} Con predicati $P/1,A/1,B/1,Q/2$, sono formule:
+\[
+f_1(a,b)=c \qquad P(c) \qquad \exists x\,(A(x)\vee B(y))
+\]
+\[
+P(x)\to\exists y\,Q(x,y)
+\]
+\noindent Un termine come $padreDi(luca)$ denota un oggetto; la formula $Italiano(padreDi(luca))$ attribuisce una proprietà a quell'oggetto. Non possiamo quindi scrivere $P(\neg A(x))$, perché un predicato richiede termini come argomenti, mentre $\neg A(x)$ è una formula.
+
+\noindent Le parentesi sono particolarmente importanti per individuare il \textbf{campo d'azione} di un quantificatore. Ad esempio:
+\[
+\forall x\,(P(x)\to Q(x)) \qquad (\forall x\,P(x))\to Q(x)
+\]
+\noindent Nella prima formula il quantificatore riguarda tutta l'implicazione, mentre nella seconda riguarda soltanto l'antecedente. Per evitare ambiguità, esplicitiamo sempre le parentesi quando serve.
+
+\section{Semantica della logica del primo ordine}
+\subsection{Interpretazioni}
+\noindent Nella logica proposizionale bastava assegnare un valore di verità alle lettere proposizionali. Nel primo ordine dobbiamo prima stabilire quali oggetti esistono nel contesto considerato e a che cosa corrispondono costanti, funzioni e predicati.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Un'\textbf{interpretazione del primo ordine} è una coppia $\mathcal{I}=\langle\Delta,I\rangle$, dove:
+\begin{itemize}
+    \item $\Delta$ è un insieme \textbf{non vuoto}, detto \textbf{dominio di interpretazione}
+    \item $I$ è una \textbf{funzione di interpretazione} che associa:
+    \begin{itemize}
+        \item A ogni costante $c$ un elemento $I(c)\in\Delta$
+        \item A ogni funzione $f/n$ una funzione totale $I(f):\Delta^n\to\Delta$
+        \item A ogni predicato $P/n$ una relazione $I(P)\subseteq\Delta^n$
+    \end{itemize}
+\end{itemize}
+La notazione $\Delta^n$ indica il prodotto cartesiano del dominio con se stesso $n$ volte
+\end{definition}}}\smallskip
+
+\noindent Possiamo anche scrivere $c^I,f^I,P^I$ come notazioni alternative per i valori della funzione di interpretazione. Un predicato unario individua un insieme di oggetti; un predicato binario individua un insieme di coppie ordinate. Dire che una coppia appartiene alla relazione significa che il predicato è vero su quella coppia.
+
+\noindent Le funzioni sono \textbf{totali}: devono restituire un risultato per ogni tupla del dominio, anche quando il nome scelto suggerisce applicazioni poco naturali. Ad esempio, una funzione $voto/2$ deve essere interpretata anche su argomenti che non rappresentano uno studente e un corso. Le restrizioni che ci interessano si esprimono attraverso apposite formule.
+
+\noindent Inoltre, costanti diverse \textbf{possono denotare lo stesso oggetto} e non tutti gli oggetti del dominio devono avere un nome. L'uguaglianza è interpretata come identità effettiva tra gli elementi del dominio, senza poterle assegnare una relazione arbitraria.
+
+\subsection{Un esempio di interpretazione}
+\noindent Consideriamo le costanti $alice,bob,carol,robert$, la funzione $madreDi/1$ e il predicato binario $Amici$, con gli argomenti nell'ordine indicato. L'interpretazione delle slide è:
+\[
+\Delta=\{1,2,3,4,\ldots\}
+\]
+\[
+I(alice)=1 \qquad I(bob)=2 \qquad I(carol)=3 \qquad I(robert)=2
+\]
+\[
+I(madreDi)=M \qquad
+M(n)=\begin{cases}
+3 & n=1\\
+1 & n=2\\
+4 & n=3\\
+n+1 & n\geq 4
+\end{cases}
+\]
+\[
+\begin{aligned}
+I(Amici)=F=\{&(1,2),(2,1),(3,4),(4,3),(4,2),\\
+             &(2,4),(4,1),(1,4),(4,4)\}
+\end{aligned}
+\]
+\noindent Qui $bob$ e $robert$ sono due nomi dello stesso elemento. Inoltre, $madreDi(carol)$ denota $4$, che non è denotato direttamente da nessuna delle quattro costanti. Il nome $Amici$ non impone da solo proprietà alla relazione: in questa interpretazione essa è simmetrica e contiene anche la coppia $(4,4)$, ma questo dipende dalle coppie scelte.
+
+\subsection{Assegnamenti e interpretazione dei termini}
+\noindent L'interpretazione assegna un significato ai simboli non logici, ma per valutare espressioni che contengono variabili serve anche sapere quali oggetti esse indicano.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Un \textbf{assegnamento} $\alpha$ per $\mathcal{I}$ è una funzione dall'insieme delle variabili al dominio $\Delta$ dell'interpretazione. Indichiamo con $\alpha[x/d]$ l'assegnamento che coincide con $\alpha$ su tutte le variabili diverse da $x$ e assegna a $x$ l'elemento $d\in\Delta$
+\end{definition}}}\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Il \textbf{valore di un termine} $t$ nell'interpretazione $\mathcal{I}$ rispetto ad $\alpha$, indicato con $t^{I,\alpha}$, è definito ricorsivamente:
+\[
+\begin{aligned}
+x^{I,\alpha}&=\alpha(x)\\
+c^{I,\alpha}&=I(c)\\
+f(t_1,\ldots,t_n)^{I,\alpha}&=I(f)(t_1^{I,\alpha},\ldots,t_n^{I,\alpha})
+\end{aligned}
+\]
+\end{definition}}}\smallskip
+
+\noindent In pratica, valutiamo i termini dall'interno verso l'esterno. Nell'interpretazione precedente, se $\alpha(x)=2$, otteniamo:
+\[
+madreDi(x)^{I,\alpha}=M(2)=1
+\]
+\[
+madreDi(madreDi(carol))^{I,\alpha}=M(M(3))=M(4)=5
+\]
+\noindent Nel secondo caso l'assegnamento non influisce sul risultato, perché il termine non contiene variabili.
+
+\subsection{Soddisfacimento delle formule}
+\noindent Scriviamo $(\mathcal{I},\alpha)\models\varphi$ per dire che la formula $\varphi$ è vera nell'interpretazione $\mathcal{I}$ rispetto all'assegnamento $\alpha$ considerato. Il simbolo $\not\models$ indica che la formula è falsa in quel contesto.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Il \textbf{soddisfacimento} è definito induttivamente. Per le formule atomiche e le costanti logiche:
+\begin{itemize}
+    \item $(\mathcal{I},\alpha)\models\top$ e $(\mathcal{I},\alpha)\not\models\bot$
+    \item $(\mathcal{I},\alpha)\models t_1=t_2$ se e solo se $t_1^{I,\alpha}=t_2^{I,\alpha}$
+    \item $(\mathcal{I},\alpha)\models P(t_1,\ldots,t_n)$ se e solo se $(t_1^{I,\alpha},\ldots,t_n^{I,\alpha})\in I(P)$
+\end{itemize}
+\end{definition}}}\smallskip
+
+\noindent Per i connettivi valgono le stesse condizioni della logica proposizionale:
+\begin{itemize}
+    \item $\neg\varphi$ è vera se e solo se $\varphi$ è falsa
+    \item $\varphi\wedge\psi$ è vera se e solo se entrambe le formule sono vere
+    \item $\varphi\vee\psi$ è vera se e solo se almeno una delle due formule è vera
+    \item $\varphi\to\psi$ è vera se e solo se $\varphi$ è falsa oppure $\psi$ è vera
+    \item $\varphi\equiv\psi$ è vera se e solo se le due formule hanno lo stesso valore di verità
+\end{itemize}
+\noindent Tutte queste valutazioni avvengono mantenendo fissi l'interpretazione e l'assegnamento. Le parentesi non cambiano il valore della formula, ma ne stabiliscono la struttura. Per i quantificatori, invece, variamo l'assegnamento della variabile quantificata:\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Le condizioni di verità dei \textbf{quantificatori} sono:
+\[
+\begin{aligned}
+(\mathcal{I},\alpha)\models\exists x\,\varphi
+&\quad\Longleftrightarrow\quad
+(\mathcal{I},\alpha[x/d])\models\varphi\text{ per qualche }d\in\Delta\\
+(\mathcal{I},\alpha)\models\forall x\,\varphi
+&\quad\Longleftrightarrow\quad
+(\mathcal{I},\alpha[x/d])\models\varphi\text{ per ogni }d\in\Delta
+\end{aligned}
+\]
+\end{definition}}}\smallskip
+
+\noindent Per dimostrare vera un'esistenziale basta trovare un \textbf{testimone}; per dimostrare falsa un'universale basta trovare un \textbf{controesempio}. Al contrario, per rendere falsa un'esistenziale bisogna escludere tutti i possibili testimoni, mentre un'universale vera deve valere su tutto il dominio.
+
+\subsection{Esercizio di valutazione}
+\noindent Riprendiamo l'interpretazione con $M$ e $F$ e assegniamo alla variabile $x$ il valore $2$, mantenendo tale scelta come assegnamento iniziale. Valutiamo le formule delle slide:
+\begin{enumerate}
+    \item $alice=bob$ è \textbf{falsa}, perché i valori delle costanti sono rispettivamente $1$ e $2$
+    \item $robert=bob\wedge Amici(carol,madreDi(carol))$ è \textbf{vera}: le due costanti denotano $2$, inoltre $M(3)=4$ e $(3,4)\in F$
+    \item $\neg(x=bob)$ rispetto ad $\alpha[x/2]$ è \textbf{falsa}, perché sia $x$ sia $bob$ denotano $2$
+    \item $\exists x\,\neg Amici(x,madreDi(x))$ è \textbf{vera}: scegliendo $x=1$ otteniamo $(1,3)\notin F$
+    \item $\forall x\exists y\,Amici(x,y)$ è \textbf{falsa}: l'elemento $5$ non compare come prima componente di nessuna coppia di $F$
+    \item $\forall x\exists y\,\neg Amici(x,y)$ è \textbf{vera}: per ogni valore di $x$ possiamo scegliere $y=5$, perché nessuna coppia di $F$ ha seconda componente $5$
+    \item $\forall x\forall y\,(Amici(x,y)\to Amici(y,x))$ è \textbf{vera}, perché ogni coppia presente in $F$ compare anche con le componenti scambiate
+\end{enumerate}
+\noindent Nell'ultimo caso, le coppie che non appartengono a $F$ rendono falso l'antecedente e quindi vera l'implicazione. Non bisogna controllare che tutti siano amici di tutti, ma soltanto che ogni amicizia presente sia ricambiata.
+
+\section{Variabili libere e formule chiuse}
+\subsection{Occorrenze libere e legate}
+\noindent Una variabile può comparire più volte nella stessa formula e non tutte le sue occorrenze devono avere lo stesso ruolo.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Un'\textbf{occorrenza libera} di una variabile $x$ è un'occorrenza che non si trova nel campo d'azione di un quantificatore che lega quella variabile. Un'occorrenza nel campo d'azione di un tale quantificatore è invece \textbf{legata}. Una variabile è \textbf{libera in una formula} se possiede almeno un'occorrenza libera
+\end{definition}}}\smallskip
+
+\noindent Indicando con $FV(\varphi)$ l'insieme delle variabili libere di $\varphi$, possiamo calcolarlo ricorsivamente:
+\[
+\begin{aligned}
+FV(P(t_1,\ldots,t_n))&=\bigcup_{i=1}^{n}Var(t_i)\\
+FV(t_1=t_2)&=Var(t_1)\cup Var(t_2)\\
+FV(\top)=FV(\bot)&=\varnothing\\
+FV(\neg\varphi)&=FV(\varphi)\\
+FV(\varphi\circ\psi)&=FV(\varphi)\cup FV(\psi)
+\quad\text{per }\circ\in\{\wedge,\vee,\to,\equiv\}\\
+FV(\forall x\,\varphi)=FV(\exists x\,\varphi)&=FV(\varphi)\setminus\{x\}
+\end{aligned}
+\]
+\noindent Qui $Var(t)$ è l'insieme delle variabili che compaiono nel termine $t$; le parentesi non modificano l'insieme delle variabili libere. Vediamo alcuni esempi:
+\begin{center}
+\begin{tabular}{|l|c|}
+\hline
+Formula & Variabili libere \\
+\hline
+$Amici(alice,x)$ & $\{x\}$ \\
+$\forall x\,(Amici(alice,x)\wedge Amici(bob,x))$ & $\varnothing$ \\
+$(\forall x\,Amici(alice,x))\wedge Amici(bob,x)$ & $\{x\}$ \\
+$\forall y\,Amici(bob,y)$ & $\varnothing$ \\
+$somma(x,3)=12$ & $\{x\}$ \\
+$\exists x\,(somma(x,3)=12)$ & $\varnothing$ \\
+$\exists x\,(somma(x,y)=12)$ & $\{y\}$ \\
+\hline
+\end{tabular}
+\end{center}
+\noindent Nel terzo esempio la prima occorrenza di $x$ è legata, mentre quella in $Amici(bob,x)$ è libera. Non basta quindi trovare un quantificatore su una variabile per concludere che tutte le sue occorrenze siano legate.
+
+\subsection{Formule aperte, chiuse e ground}
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Una formula è:
+\begin{itemize}
+    \item \textbf{Aperta}, se contiene almeno una variabile libera
+    \item \textbf{Chiusa}, o \textbf{enunciato}, se non contiene variabili libere
+    \item \textbf{Ground}, se non contiene alcuna variabile
+\end{itemize}
+Ogni formula ground è chiusa, ma una formula chiusa può contenere variabili legate
+\end{definition}}}\smallskip
+
+\noindent Ad esempio, $Persona(maria)$ è ground e chiusa; $\forall x\,Persona(x)$ è chiusa ma non ground; $Persona(x)$ è aperta.
+
+\noindent Il valore di verità di una formula dipende dall'assegnamento \textbf{soltanto attraverso le sue variabili libere}. Se due assegnamenti $\alpha_1,\alpha_2$ coincidono su $FV(\varphi)$, allora:
+\[
+(\mathcal{I},\alpha_1)\models\varphi
+\quad\Longleftrightarrow\quad
+(\mathcal{I},\alpha_2)\models\varphi
+\]
+\noindent Di conseguenza, per una formula chiusa possiamo scrivere semplicemente $\mathcal{I}\models\varphi$, perché l'assegnamento non influisce sul risultato. Una formula aperta, invece, può cambiare valore cambiando gli oggetti assegnati alle variabili libere.
+
+\section{Formalizzazione nel primo ordine}
+\subsection{Un linguaggio per studenti e corsi}
+\noindent Consideriamo un linguaggio con le seguenti componenti:
+\begin{itemize}
+    \item Costanti: $aldo$, $bruno$, $carlo$, $matematica$, $basiDati$ e i numerali da $0$ a $10$
+    \item Funzioni: $voto/2$ e $miglioreAmico/1$
+    \item Predicati: $Frequenta/2$, $Amico/2$, $Studente/1$, $Corso/1$ e $Minore/2$
+\end{itemize}
+\noindent Se vogliamo dire che Carlo è una persona, aggiungiamo anche $Persona/1$ al linguaggio.
+
+\noindent Termini come $miglioreAmico(bruno)$, $voto(bruno,matematica)$ e $voto(miglioreAmico(bruno),matematica)$ denotano rispettivamente il migliore amico di Bruno, il voto di Bruno in matematica e il voto del suo migliore amico in matematica. Il termine $voto(x,basiDati)$ dipende invece dall'oggetto assegnato alla variabile.\smallskip
+
+\noindent Vediamo alcune traduzioni, facendo attenzione all'ordine degli argomenti di $Frequenta$, che sono rispettivamente chi frequenta e ciò che viene frequentato:
+\begin{enumerate}
+    \item \textit{Aldo e Bruno sono la stessa persona}:
+    \[aldo=bruno\]
+    \item \textit{Carlo è una persona e matematica è un corso}:
+    \[Persona(carlo)\wedge Corso(matematica)\]
+    \item \textit{Aldo frequenta matematica}:
+    \[Frequenta(aldo,matematica)\]
+    \item \textit{I corsi sono frequentati soltanto da studenti}:
+    \[\forall x\forall y\,((Frequenta(x,y)\wedge Corso(y))\to Studente(x))\]
+    \item \textit{Ogni corso è frequentato da qualcuno}:
+    \[\forall y\,(Corso(y)\to\exists x\,Frequenta(x,y))\]
+    \item \textit{Ogni studente frequenta qualcosa}:
+    \[\forall x\,(Studente(x)\to\exists y\,Frequenta(x,y))\]
+    \item \textit{Esiste uno studente che frequenta tutti i corsi}:
+    \[\exists x\,(Studente(x)\wedge\forall y\,(Corso(y)\to Frequenta(x,y)))\]
+    \item \textit{Ogni corso ha almeno due frequentanti distinti}:
+    \[\forall y\,(Corso(y)\to\exists x\exists z\,(Frequenta(x,y)\wedge Frequenta(z,y)\wedge x\neq z))\]
+    \item \textit{Il migliore amico di Aldo frequenta tutto ciò che frequenta Aldo}:
+    \[\forall y\,(Frequenta(aldo,y)\to Frequenta(miglioreAmico(aldo),y))\]
+    \item \textit{Aldo e il suo migliore amico hanno lo stesso voto in matematica}:
+    \[voto(aldo,matematica)=voto(miglioreAmico(aldo),matematica)\]
+    \item \textit{Chiunque può frequentare al più un corso}:
+    \[
+    \forall x\forall y\forall z\,\bigl((Corso(y)\wedge Corso(z)\wedge Frequenta(x,y)
+    \wedge Frequenta(x,z))\to y=z\bigr)
+    \]
+\end{enumerate}
+\noindent Nell'ultima formula le condizioni sui corsi servono se $Frequenta$ può riferirsi anche ad altri oggetti. Se sappiamo già che ogni oggetto frequentato è un corso, possiamo ometterle. Analogamente, ``frequenta qualcosa'' non significa automaticamente ``frequenta un corso'': per questa seconda frase dovremmo aggiungere $Corso(y)$ sotto il quantificatore esistenziale.
+
+\subsection{Errori comuni con i quantificatori}
+\noindent Il quantificatore universale si abbina spesso a un'\textbf{implicazione}, perché vogliamo restringere una proprietà agli oggetti che soddisfano una certa condizione. Ad esempio:
+\[
+\forall x\,(LavoraPresso(fbk,x)\to Intelligente(x))
+\]
+\noindent significa ``tutti quelli che lavorano presso FBK sono intelligenti''. Scrivere invece
+\[
+\forall x\,(LavoraPresso(fbk,x)\wedge Intelligente(x))
+\]
+\noindent significa che \textbf{tutti gli oggetti del dominio} lavorano presso FBK e sono intelligenti, un'affermazione molto più forte. La prima formula può essere vera anche se nessuno lavora presso FBK: tutte le implicazioni hanno in quel caso antecedente falso.
+
+\noindent Per esprimere l'esistenza di un oggetto con due proprietà, usiamo invece una \textbf{congiunzione}:
+\[
+\exists x\,(LavoraPresso(fbk,x)\wedge Intelligente(x))
+\]
+\noindent Se usassimo l'implicazione al posto della congiunzione, basterebbe un individuo che non lavora presso FBK per rendere vera la formula, senza garantire l'esistenza di un lavoratore intelligente.
+
+\noindent Un altro errore è scambiare l'ordine di quantificatori diversi:
+\[
+\forall x\exists y\,R(x,y) \qquad \exists y\forall x\,R(x,y)
+\]
+\noindent La prima formula permette di scegliere $y$ in funzione di $x$; la seconda richiede un \textbf{unico testimone comune} a tutti i valori della variabile universale. Ad esempio, ``ognuno ha qualcuno che ama'' non significa che ``esiste qualcuno che tutti amano''.
+
+\subsection{Almeno, al più ed esattamente}
+\noindent Per esprimere che almeno due studenti frequentano il corso $kr$, non basta scrivere due quantificatori esistenziali: variabili diverse possono denotare lo stesso individuo. Dobbiamo imporre la distinzione:
+\[
+\exists x_1\exists x_2\,(Studente(x_1)\wedge Studente(x_2)\wedge
+Frequenta(x_1,kr)\wedge Frequenta(x_2,kr)\wedge x_1\neq x_2)
+\]
+\noindent Più in generale, per un intero fissato $n\geq 1$, ``\textbf{almeno} $n$ oggetti soddisfano $\varphi$'' si esprime con:
+\[
+\exists x_1\cdots\exists x_n\,
+\left(\bigwedge_{i=1}^{n}\varphi(x_i)\wedge
+\bigwedge_{1\leq i<j\leq n}x_i\neq x_j\right)
+\]
+\noindent Le disuguaglianze richiedono che tutti i testimoni siano distinti a due a due. Le congiunzioni indicizzate sono abbreviazioni di formule finite, perché $n$ è fissato.
+
+\noindent ``\textbf{Al più} due oggetti soddisfano $\varphi$'' significa che, scegliendo tre oggetti con quella proprietà, almeno due devono coincidere:
+\[
+\forall x_1\forall x_2\forall x_3\,
+((\varphi(x_1)\wedge\varphi(x_2)\wedge\varphi(x_3))\to
+(x_1=x_2\vee x_1=x_3\vee x_2=x_3))
+\]
+\noindent In generale, ``al più $n$'' si scrive:
+\[
+\forall x_1\cdots\forall x_{n+1}\,
+\left(\bigwedge_{i=1}^{n+1}\varphi(x_i)\to
+\bigvee_{1\leq i<j\leq n+1}x_i=x_j\right)
+\]
+\noindent ``\textbf{Esattamente} $n$'' si ottiene richiedendo entrambe le condizioni: almeno $n$ oggetti e al più $n$ oggetti con la proprietà richiesta. In particolare, ``esiste esattamente un oggetto con la proprietà $\varphi$'' si può scrivere:
+\[
+\exists x\,(\varphi(x)\wedge\forall y\,(\varphi(y)\to y=x))
+\]
+\noindent Attenzione: ``al più uno'' ammette anche che non esista alcun oggetto con quella proprietà, mentre ``esattamente uno'' ne richiede l'esistenza.
+
+\section{Modelli, soddisfacibilità e validità}
+\noindent Una formula può essere vera in un certo contesto senza essere vera in tutti i contesti. Per questo distinguiamo le seguenti nozioni.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Una formula $\varphi$ è:
+\begin{itemize}
+    \item \textbf{Soddisfacibile}, se esistono un'interpretazione $\mathcal{I}$ e un assegnamento $\alpha$ tali che $(\mathcal{I},\alpha)\models\varphi$
+    \item \textbf{Insoddisfacibile}, se non esistono un'interpretazione e un assegnamento che la soddisfano
+    \item \textbf{Valida}, se $(\mathcal{I},\alpha)\models\varphi$ per ogni interpretazione $\mathcal{I}$ e ogni assegnamento $\alpha$; scriviamo $\models\varphi$
+\end{itemize}
+La coppia $(\mathcal{I},\alpha)$ che soddisfa una formula costituisce un modello con assegnamento. Per le formule chiuse l'assegnamento è irrilevante e si parla semplicemente di \textbf{modello} $\mathcal{I}$ della formula
+\end{definition}}}\smallskip
+
+\noindent Ogni formula valida è soddisfacibile, ma non vale il viceversa. Ad esempio, $\forall x\,P(x)$ è soddisfacibile scegliendo $I(P)=\Delta$, ma scegliendo il predicato vuoto otteniamo una formula falsa. Invece $\forall x\,P(x)\wedge\exists x\,\neg P(x)$ è insoddisfacibile. Come nella logica proposizionale:
+\[
+\models\varphi \quad\Longleftrightarrow\quad \neg\varphi\text{ è insoddisfacibile}
+\]
+
+\subsection{Conseguenza logica e teorie}
+\noindent Se $\Gamma$ è un insieme di formule, scriviamo $(\mathcal{I},\alpha)\models\Gamma$ quando tutte le formule di $\Gamma$ sono vere rispetto alla stessa interpretazione e allo stesso assegnamento.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Una formula $\varphi$ è \textbf{conseguenza logica} di un insieme di formule $\Gamma$, in simboli $\Gamma\models\varphi$, se per ogni interpretazione $\mathcal{I}$ e ogni assegnamento $\alpha$:
+\[
+(\mathcal{I},\alpha)\models\Gamma
+\quad\Longrightarrow\quad
+(\mathcal{I},\alpha)\models\varphi
+\]
+Per insiemi di formule chiuse, la definizione si riduce a richiedere che ogni modello di $\Gamma$ sia anche modello di $\varphi$
+\end{definition}}}\smallskip
+
+\noindent Ad esempio:
+\[
+\{Persona(maria),\ \forall x\,(Persona(x)\to Mortale(x))\}\models Mortale(maria)
+\]
+\noindent Non stiamo dicendo soltanto che la conclusione è vera nell'interpretazione che immaginiamo, ma che non può essere falsa in alcun modello delle premesse.
+
+\noindent Due formule sono \textbf{logicamente equivalenti} se hanno lo stesso valore di verità in ogni interpretazione e assegnamento, cioè quando la loro equivalenza è valida. Non confondiamo l'uguaglianza tra termini, che confronta oggetti del dominio, con l'equivalenza tra formule, che ne confronta i valori di verità.
+
+\noindent Le nozioni di teoria e di assiomi estendono quelle proposizionali: una \textbf{teoria} è un insieme di enunciati chiuso rispetto alla conseguenza logica. Se $Ax$ è un insieme di assiomi, la teoria che esso assiomatizza è:
+\[
+Cn(Ax)=\{\varphi\text{ chiusa}\mid Ax\models\varphi\}
+\]
+\noindent Una teoria è \textbf{finitamente assiomatizzabile} se può essere ottenuta da un insieme finito di assiomi.
+
+\subsection{Proprietà della conseguenza logica}
+\noindent Siano $\Gamma,\Sigma$ insiemi di formule chiuse e $A,B$ formule chiuse. Valgono le seguenti proprietà:
+\begin{itemize}
+    \item \textbf{Riflessività}: se $A\in\Gamma$, allora $\Gamma\models A$
+    \item \textbf{Ex falso sequitur quodlibet}: se $\Gamma$ è insoddisfacibile, allora $\Gamma\models A$ per ogni $A$, perché non esistono modelli delle premesse che possano falsificare la conclusione
+    \item \textbf{Monotonia}: se $\Gamma\models A$, allora $\Gamma\cup\Sigma\models A$
+    \item \textbf{Taglio}: se $\Gamma\models A$ e $\Sigma\cup\{A\}\models B$, allora $\Gamma\cup\Sigma\models B$
+    \item \textbf{Compattezza}: se $\Gamma\models A$, esiste un sottoinsieme finito $\Gamma_0\subseteq\Gamma$ tale che $\Gamma_0\models A$
+    \item \textbf{Principio di deduzione}: $\Gamma\cup\{A\}\models B$ se e solo se $\Gamma\models A\to B$
+    \item \textbf{Principio di refutazione}: $\Gamma\models A$ se e solo se $\Gamma\cup\{\neg A\}$ è insoddisfacibile
+\end{itemize}
+\noindent Il teorema di deduzione semantico è la direzione che permette di passare da $\Gamma\cup\{A\}\models B$ a $\Gamma\models A\to B$ usando l'implicazione come conclusione. La compattezza si può anche formulare così: un insieme di formule è soddisfacibile se e solo se ogni suo sottoinsieme finito è soddisfacibile.
+
+\section{Proprietà dei quantificatori}
+\noindent Le equivalenze della logica proposizionale continuano a valere, ma per i quantificatori servono regole specifiche. Le seguenti equivalenze sono valide:
+\[
+\begin{aligned}
+\forall x\,(\varphi(x)\wedge\psi(x))
+&\equiv (\forall x\,\varphi(x))\wedge(\forall x\,\psi(x))\\
+\exists x\,(\varphi(x)\vee\psi(x))
+&\equiv (\exists x\,\varphi(x))\vee(\exists x\,\psi(x))\\
+\forall x\,\varphi(x)&\equiv\neg\exists x\,\neg\varphi(x)\\
+\exists x\,\varphi(x)&\equiv\neg\forall x\,\neg\varphi(x)
+\end{aligned}
+\]
+\noindent Quindi negare ``tutti hanno una proprietà'' significa affermare che esiste un controesempio, mentre negare ``qualcuno ha una proprietà'' significa affermare che nessuno la possiede:
+\[
+\neg\forall x\,\varphi(x)\equiv\exists x\,\neg\varphi(x)
+\qquad
+\neg\exists x\,\varphi(x)\equiv\forall x\,\neg\varphi(x)
+\]
+\noindent Se quantifichiamo più volte la stessa variabile, è il quantificatore più interno a legare le occorrenze nel proprio campo d'azione. Poiché il dominio è non vuoto:
+\[
+\forall x\exists x\,\varphi(x)\equiv\exists x\,\varphi(x)
+\qquad
+\exists x\forall x\,\varphi(x)\equiv\forall x\,\varphi(x)
+\]
+\noindent Quantificatori dello stesso tipo su variabili diverse possono essere scambiati. Al contrario, le seguenti equivalenze \textbf{non sono valide in generale}:
+\[
+\begin{aligned}
+\forall x\,(\varphi(x)\vee\psi(x))
+&\equiv (\forall x\,\varphi(x))\vee(\forall x\,\psi(x))\\
+\exists x\,(\varphi(x)\wedge\psi(x))
+&\equiv (\exists x\,\varphi(x))\wedge(\exists x\,\psi(x))\\
+\forall x\,\varphi(x)&\equiv\exists x\,\varphi(x)\\
+\forall x\exists y\,\varphi(x,y)&\equiv\exists y\forall x\,\varphi(x,y)
+\end{aligned}
+\]
+\noindent Per le prime due, scegliamo un dominio con due elementi: $\Delta=\{1,2\}$, $I(P)=\{1\}$ e $I(Q)=\{2\}$ sono le scelte per l'interpretazione. Tutti soddisfano $P$ oppure $Q$, ma non tutti soddisfano $P$ e non tutti soddisfano $Q$; inoltre esiste un oggetto con $P$ ed esiste un oggetto con $Q$, ma nessuno possiede entrambe le proprietà.
+
+\noindent Per l'ultima equivalenza, interpretiamo $\varphi(x,y)$ come $x=y$ su un dominio con due elementi. Ogni $x$ ha un $y$ uguale a sé, ma non esiste un unico $y$ uguale a tutti. Vale invece l'implicazione:
+\[
+\models (\exists y\forall x\,\varphi(x,y))\to(\forall x\exists y\,\varphi(x,y))
+\]
+
+\section{Proprietà computazionali}
+\noindent L'aumento di espressività rispetto alla logica proposizionale ha un costo: non basta più esaminare una tabella di verità finita, perché dobbiamo considerare domini e interpretazioni arbitrari, anche infiniti.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{theorem}
+Il problema di stabilire se una formula della logica del primo ordine è \textbf{valida} è \textbf{indecidibile}, ma \textbf{semidecidibile}: esiste una procedura che termina rispondendo sì su ogni formula valida, mentre può non terminare su una formula non valida
+\end{theorem}}}\smallskip
+
+\noindent L'indecidibilità si dimostra tramite una riduzione dal problema della fermata: l'idea è codificare una macchina di Turing e il suo input in modo che la validità della formula ottenuta corrisponda alla terminazione della macchina. La semidecidibilità della validità si può comprendere enumerando le dimostrazioni di un sistema corretto, completo ed effettivo: ogni formula valida prima o poi viene dimostrata.
+
+\noindent Anche la \textbf{soddisfacibilità} è indecidibile. Bisogna distinguere il verso della semidecidibilità: possiamo riconoscere le formule \textbf{insoddisfacibili}, perché $\varphi$ è insoddisfacibile se e solo se $\neg\varphi$ è valida. La soddisfacibilità generale non è semidecidibile: se lo fossero entrambe, potremmo eseguire le due procedure in parallelo e ottenere un decisore. Questa distinzione precisa l'affermazione riassuntiva della slide sulle proprietà computazionali.
+
+\noindent Per un insieme \textbf{finito} di premesse, anche la conseguenza logica è indecidibile e semidecidibile, perché:
+\[
+\{A_1,\ldots,A_n\}\models B
+\quad\Longleftrightarrow\quad
+\models (A_1\wedge\cdots\wedge A_n)\to B
+\]
+\noindent È diverso il problema di \textbf{valutare una formula in una struttura finita data}, cioè il \textit{model checking}. In questo caso possiamo enumerare gli elementi del dominio per valutare i quantificatori, quindi il problema è decidibile. Se sia la formula sia la struttura fanno parte dell'input, il problema generale è \textbf{PSPACE-completo}. La struttura finita deve essere rappresentata esplicitamente, includendo le interpretazioni dei simboli del linguaggio utilizzato.
+
+\section{Esercizi svolti}
+\subsection{Classificare formule}
+\noindent Riprendiamo gli esercizi delle slide. Nella tabella, ``soddisfacibile, non valida'' significa che esistono sia un modello sia un controesempio. Le formule aperte sono valutate considerando anche l'assegnamento delle variabili libere.
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+Formula & Classificazione \\
+\hline
+$\forall x\,P(x)$ & Soddisfacibile, non valida \\
+$(\forall x\,P(x))\to\exists y\,P(y)$ & Valida \\
+$\forall x\forall y\,(P(x)\to P(y))$ & Soddisfacibile, non valida \\
+$P(x)\to\exists y\,P(y)$ & Valida \\
+$P(x)\vee\neg P(y)$ & Soddisfacibile, non valida \\
+$P(x)\wedge\neg P(y)$ & Soddisfacibile, non valida \\
+$P(x)\to\forall x\,P(x)$ & Soddisfacibile, non valida \\
+$(\forall x\exists y\,Q(x,y))\to\exists y\forall x\,Q(x,y)$ & Soddisfacibile, non valida \\
+$x=x$ & Valida \\
+$(\forall x\,P(x))\equiv(\forall y\,P(y))$ & Valida \\
+$x=y\to((\forall x\,P(x))\equiv(\forall y\,P(y)))$ & Valida \\
+$x=y\to(P(x)\equiv P(y))$ & Valida \\
+$(P(x)\equiv P(y))\to x=y$ & Soddisfacibile, non valida \\
+\hline
+\end{tabular}
+\end{center}
+\noindent Le motivazioni principali sono:
+\begin{itemize}
+    \item La seconda formula è valida perché il dominio non è vuoto: se tutti hanno la proprietà, esiste almeno un oggetto che la possiede
+    \item Per la terza formula, un controesempio è $\Delta=\{1,2\}$ con $I(P)=\{1\}$: scegliendo $x=1,y=2$, l'implicazione è falsa
+    \item La quarta è valida perché, quando $P(x)$ è vera, l'oggetto assegnato a $x$ è già un testimone per l'esistenziale
+    \item Con lo stesso dominio e predicato, assegnare $x=2,y=1$ falsifica la quinta formula, mentre assegnare $x=1,y=2$ soddisfa la sesta
+    \item Nella settima formula, l'occorrenza di $x$ nell'antecedente è libera. Con $x=1$ e $I(P)=\{1\}$ su due elementi, l'antecedente è vero ma il conseguente è falso
+    \item Per l'ottava formula basta interpretare $Q$ come l'identità su due elementi: ogni oggetto è in relazione con se stesso, ma nessun oggetto è in relazione con tutti
+    \item Rinominare una variabile legata senza catturare variabili libere non cambia il significato: $\forall x\,P(x)$ e $\forall y\,P(y)$ sono equivalenti
+    \item Se $x$ e $y$ denotano lo stesso oggetto, allora $P(x)$ e $P(y)$ hanno lo stesso valore. Il viceversa non vale: due oggetti diversi possono entrambi appartenere a $I(P)$
+\end{itemize}
+\noindent In questo elenco nessuna formula è insoddisfacibile. Un esempio di formula insoddisfacibile è $P(x)\wedge\neg P(x)$, perché le due occorrenze si riferiscono necessariamente allo stesso oggetto nello stesso assegnamento.
+
+\subsection{Dalle formule alle frasi}
+\noindent Interpretiamo $Compra(x,y)$ come ``$x$ ha comprato $y$'' e $DVD(y)$ come ``$y$ è un DVD''.
+\begin{enumerate}
+    \item $\exists x\,(Compra(franco,x)\wedge DVD(x))$: Franco ha comprato un DVD
+    \item $\exists x\,Compra(franco,x)$: Franco ha comprato qualcosa
+    \item $\forall x\,(Compra(franco,x)\to Compra(susanna,x))$: Susanna ha comprato tutto ciò che ha comprato Franco
+    \item $(\forall x\,Compra(franco,x))\to(\forall x\,Compra(susanna,x))$: se Franco ha comprato tutto, anche Susanna ha comprato tutto
+    \item $\forall x\exists y\,Compra(x,y)$: ognuno ha comprato qualcosa
+    \item $\exists x\forall y\,Compra(x,y)$: qualcuno ha comprato tutto
+\end{enumerate}
+\noindent La terza frase confronta gli acquisti oggetto per oggetto. La quarta, invece, impone un vincolo soltanto nel caso in cui Franco abbia comprato ogni oggetto del dominio. Nelle ultime due frasi ``ognuno'' e ``tutto'' si riferiscono all'intero dominio: per parlare soltanto di persone e prodotti bisogna aggiungere i relativi predicati di restrizione.
+
+\subsection{Dalle frasi alle formule}
+\noindent Usiamo i predicati $Studente/1,Intelligente/1,Ama/2,Segue/2$ e le costanti $bill$, $analisi$ e $geometria$ per i tre individui nominati.
+\begin{enumerate}
+    \item \textit{Tutti gli studenti sono intelligenti}:
+    \[\forall x\,(Studente(x)\to Intelligente(x))\]
+    \item \textit{Esiste uno studente}:
+    \[\exists x\,Studente(x)\]
+    \item \textit{Esiste uno studente intelligente}:
+    \[\exists x\,(Studente(x)\wedge Intelligente(x))\]
+    \item \textit{Ogni studente ama qualche studente}:
+    \[\forall x\,(Studente(x)\to\exists y\,(Studente(y)\wedge Ama(x,y)))\]
+    \item \textit{Ogni studente ama qualche altro studente}:
+    \[\forall x\,(Studente(x)\to\exists y\,(Studente(y)\wedge x\neq y\wedge Ama(x,y)))\]
+    \item \textit{Esiste uno studente amato da tutti gli altri studenti}:
+    \[\exists x\,(Studente(x)\wedge\forall y\,((Studente(y)\wedge y\neq x)\to Ama(y,x)))\]
+    \item \textit{Bill è uno studente}:
+    \[Studente(bill)\]
+    \item \textit{Bill segue analisi oppure geometria, ma non entrambe}:
+    \[(Segue(bill,analisi)\vee Segue(bill,geometria))\wedge
+    \neg(Segue(bill,analisi)\wedge Segue(bill,geometria))\]
+    \item \textit{Bill segue analisi e geometria}:
+    \[Segue(bill,analisi)\wedge Segue(bill,geometria)\]
+    \item \textit{Bill non segue analisi}:
+    \[\neg Segue(bill,analisi)\]
+    \item \textit{Nessuno studente ama Bill}:
+    \[\neg\exists x\,(Studente(x)\wedge Ama(x,bill))\]
+\end{enumerate}
+\noindent Nell'ottava formula possiamo usare anche $Segue(bill,analisi)\equiv\neg Segue(bill,geometria)$, che esprime la disgiunzione esclusiva. Nell'ultima possiamo usare $\forall x\,(Studente(x)\to\neg Ama(x,bill))$ come formulazione equivalente.
+
+\subsection{Altri esempi e attenzione all'esistenza}
+\noindent Con i predicati $Uomo/1,Mortale/1,Cane/1,Coda/1,Bianco/1,ParteDi/2$, dove $ParteDi(y,x)$ significa che $y$ è parte di $x$, otteniamo:
+\begin{itemize}
+    \item \textit{Ogni uomo è mortale}:
+    \[\forall x\,(Uomo(x)\to Mortale(x))\]
+    \item \textit{Ogni cane ha una coda}:
+    \[\forall x\,(Cane(x)\to\exists y\,(Coda(y)\wedge ParteDi(y,x)))\]
+    \item \textit{Esistono almeno due cani}:
+    \[\exists x\exists y\,(Cane(x)\wedge Cane(y)\wedge x\neq y)\]
+    \item \textit{Non tutti i cani sono bianchi}:
+    \[\neg\forall x\,(Cane(x)\to Bianco(x))\equiv\exists x\,(Cane(x)\wedge\neg Bianco(x))\]
+    \item \textit{Esiste al più un cane}:
+    \[\forall x\forall y\,((Cane(x)\wedge Cane(y))\to x=y)\]
+\end{itemize}
+\noindent La formula $(\exists x\,Cane(x))\wedge(\exists y\,Cane(y))$ afferma soltanto che esiste almeno un cane: possiamo usare lo stesso oggetto come testimone per entrambi i quantificatori. Inoltre ``ogni cane ha una coda'' è vera anche in un'interpretazione senza cani, mentre ``non tutti i cani sono bianchi'' richiede l'esistenza di almeno un cane non bianco.
