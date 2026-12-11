@@ -1,2 +1,67 @@
 \chapter{Computazione probabilistica}
-PPT 5 SU CLASSROOM SU COMPUTAZIONE PROBABILISTICA
+
+
+\section{Introduzione}
+In un \textbf{algoritmo deterministico}, fissato l'input, tutte le scelte sono fissate e già decise in precedenza,
+ciò ci permette di comprendere prima di ogni possibile esecuzione dell'algoritmo, la sua complessità 
+computazional. Con gli \textbf{algoritmo probabilistici} viene stravolta la visione degli algoritmi che abbiamo affrontato fino ad adesso.
+Bisogna innanzitutto precisare che la distribuzione di probabilità non riguarda gli input, che rimangono fissati, ma solo
+le scelte interne dell'algoritmo e le possibili esecuzioni. \\
+Questa \textbf{casualità} ci fa porre due domande fondamentali:
+\begin{center}
+    Come varia il tempo di calcolo?\\
+    Con quale probabilità la risposta è corretta?
+\end{center}
+Infatti il numero di passi dell'algoritmo può variare anche in diverse esecuzioni di uno stesso input e c'è sempre una probabilità 
+che venga restituita una risposta errata. In questa sezione vedremo come gestire gli algoritmi e i modelli computazionali probabilistici. \smallskip\\
+Ora facciamo un ripasso sul \textbf{calcolo delle probabilità} vedendo delle definizioni fondamentali di base:\smallskip\\
+\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+    Ecco le definizioni di base per il calcolo della probabilità.
+   \begin{itemize}
+    \item Un \textbf{esperimento aleatorio} è una procedura che, a condizioni fissate, può produrre esiti differenti.
+    (es. lancio di una moneta)
+    \item L'\textbf{insieme degli esiti possibili} è l'insieme dei risultati possibili che l'esperimento aleatorio può ottenere.
+    (es. lancio di una moneta con risultati $\{  TT,TC,CT,CC  \}$)
+    \item Un \textbf{evento} è un insieme di esiti possibili di cui ci interesserà la frequenza relativa.\\
+    (es. evento $A:$ "Esattamente una testa su due monete". $A = \{ TC,CT \}$ )
+    \item La \textbf{frequenza relativa} degli eventi di un esperimento definisce la probabilità degli eventi di quell'esperimento.\\
+    (es. la frequenza relativa all'evento "esattamente due teste e esattamente due croci" è $\frac{1}{4}$)
+   \end{itemize}
+\end{definition}}}\smallskip\\
+Ora passiamo alle definizioni riguardanti \textbf{spazi di probabilità finiti}:\smallskip\\
+\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+   Sia $A$ un insieme:
+   \begin{itemize}
+    \item L'\textbf{insieme delle parti di $\bm{A}$}, denotato con $P(A)$ è la famiglia di tutti i sottoinsiemi di $A$
+    \item Uno \textbf{spazio di probabilità finito} è una coppia $(\Omega, p)$ dove $\Omega$ è un insieme finito (esiti possibili)
+    e $p:\Omega\to [0,1]$ è una funzione tale che $\sum_{o \in \Omega}\ p(o)= 1$
+    \item Sia $S = (\Omega,p)$ uno spazio di probabilità finito. Un \textbf{evento di $\bm{S}$} è un qualunque sottoinsieme $A$ di $\Omega$ e la 
+    \textbf{probabilità di un evento $\bm{A}$} è pari a:
+    \[ Pr(A) = \sum_{o \in A}\ p(o)   \]
+    Mentre la \textbf{probabilità associata ad uno spazio} è una funzione:
+    \[  Pr: P(\Omega) \to [0,1]        \]
+   \end{itemize}
+\end{definition}}}\medskip\\
+Due eventi $A$ e $B$ sonon \textbf{indipendenti} se
+\[      Pr(A \cap B) = Pr(A)\cdot Pr(B)   \]
+Possiamo generalizzare questo concetto considerando un insieme di $n$ eventi $A_1,A_2,...,A_n$.
+Un insieme di $n$ eventi sono \textbf{mutualmente indipendenti} se per ogni insieme non vuoto $I \subseteq [1,...,n]$ vale
+\[  Pr \left(  \bigcap_{i \in I} A_i  \right)  = \prod_{i \in I} Pr(A_i)            \]
+Ora vediamo le definizioni riguardanti le variabili aleatorie e il valore atteso:\smallskip\\
+\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+    Ecco le definizioni:
+    \begin{itemize}
+        \item Una \textbf{variabile aleatoria} su uno spazio di probabilità $S = \Omega, p$
+        è una funzione $X: \Omega \to \mathbb{R}$ che associa un valore numerico a ogni esito dell'esperimento.
+        \item Sia $X$ una variabile aleatoria su $S = (\Omega,p)$. La probabilità che $X$ assuma valore $v$ è 
+        \[ Pr(X = v) = Pr\big( \{ o \in \Omega \ | \ X(o) = v     \}   \big)         \]
+        \item Il \textbf{valore atteso} di una variabile aleatoria $X$ su $S= (\Omega,p)$ è definita come segue:
+        \[ E[X] = \sum_{o \in \Omega}\ p(o)X(o)       \]
+    \end{itemize}
+\end{definition}}}\smallskip\\
+Un importante proprietà del valore atteso è che è un operatore \textbf{lineare}.
+%  finire linearità valore atteso
+
+
+\section{Algoritmi probabilistici}
+
