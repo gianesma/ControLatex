@@ -7840,3 +7840,459 @@ della tabella precedente. Con i nuovi pesi, per B otteniamo:
 \noindent Con queste preferenze \textbf{si sceglie B}.
 È quella con la disponibilità più alta, che è il criterio
 a cui abbiamo dato più peso.
+\section{Cluster analysis}
+
+\noindent Fare \textbf{cluster analysis} significa mettere insieme
+osservazioni simili. Pensiamo a sei studenti che devono scegliere
+dove andare in vacanza. Alcuni danno più peso al costo, altri alla
+movida o alla cultura. I gruppi si trovano a partire dai dati.
+Il nome del gruppo si decide dopo, leggendo le sue caratteristiche.
+
+\subsection*{Dai giudizi AHP alle distanze}
+
+\noindent Come già visto nell'AHP, dai confronti a coppie ricaviamo
+i pesi dei criteri. Qui teniamo \textbf{un profilo per ogni studente}.
+Se facessimo subito una media di tutti, rischieremmo di perdere
+le differenze tra gli studenti. Prima di usare i pesi, controlliamo
+con il $CR$ la coerenza dei giudizi AHP.
+
+\noindent Per due profili $x_i$ e $x_j$ con $D$ componenti,
+la distanza euclidea si calcola così:
+\[
+    d(x_i,x_j)=\sqrt{\sum_{r=1}^{D}(x_{ir}-x_{jr})^2}.
+\]
+\noindent Sottraiamo le componenti corrispondenti, eleviamo al
+quadrato, sommiamo e facciamo la radice. Una distanza piccola
+indica profili vicini. Le variabili devono avere scale comparabili.
+I pesi AHP sommano a $1$, quindi aumentare un peso lascia meno
+spazio agli altri: la scelta della distanza può cambiare i gruppi.
+
+\subsection*{Ward e K-means}
+
+\noindent Il \textbf{centroide} è il profilo medio del gruppo.
+Per trovarlo facciamo la media di ogni colonna separatamente.
+
+\begin{itemize}
+    \item \textbf{Ward.} Si parte da un gruppo per osservazione.
+        A ogni passo si uniscono i due gruppi che fanno aumentare
+        meno la dispersione interna. Le fusioni restano definitive.
+        Il dendrogramma mostra l'ordine delle fusioni. Un taglio
+        orizzontale permette di scegliere quanti gruppi tenere.
+    \item \textbf{K-means.} Si fissa prima il numero $K$ di gruppi.
+        Si scelgono $K$ centri, si assegna ogni punto al più vicino
+        e si ricalcolano i centri come medie. Si ripete fino alla
+        stabilità. Inizializzazioni diverse possono portare a
+        soluzioni diverse.
+\end{itemize}
+
+\noindent K-means cerca di ridurre la somma delle distanze al
+quadrato dai propri centroidi:
+\[
+    \mathrm{SSE}=\sum_{k=1}^{K}\sum_{x_i\in C_k}
+                 \|x_i-\mu_k\|^2.
+\]
+\noindent In Ward, se $A,B$ hanno numerosità $n_A,n_B$ e
+centroidi $\mu_A,\mu_B$, unendoli la SSE aumenta di:
+\[
+    \Delta(A,B)=\frac{n_A n_B}{n_A+n_B}\|\mu_A-\mu_B\|^2.
+\]
+\noindent Ward confronta questo aumento. La numerosità conta
+insieme alla distanza tra i centri.
+
+\subsection*{Come scegliere il numero di gruppi}
+
+\begin{enumerate}
+    \item \textbf{Gomito.} Si calcola la SSE per più valori di $K$.
+        Si cerca il punto da cui aggiungere un gruppo migliora
+        poco il risultato. Il gomito può essere poco visibile.
+    \item \textbf{Silhouette.} Per il punto $i$, $a(i)$ è la distanza
+        media dagli altri punti del proprio gruppo. Per ogni
+        altro gruppo calcoliamo la distanza media dai suoi punti.
+        La più piccola di queste medie è $b(i)$:
+        \[
+            s(i)=\frac{b(i)-a(i)}{\max\{a(i),b(i)\}}.
+        \]
+        Vicino a $1$ il punto è ben inserito, vicino a $0$
+        è al confine, sotto $0$ è in media più vicino a un altro
+        gruppo. Si confrontano le silhouette medie.
+    \item \textbf{Gap Statistic.} Confrontiamo la dispersione interna
+        $W(K)$ dei dati reali con quella di dati simulati di riferimento:
+        \[
+            \mathrm{Gap}(K)=E^*[\log W(K)]-\log W(K).
+        \]
+        Un valore alto indica maggiore compattezza dei dati reali
+        rispetto al riferimento. La regola della lezione sceglie
+        il primo $K$ con
+        $\mathrm{Gap}(K)\ge\mathrm{Gap}(K+1)-s_{K+1}$,
+        dove $s_{K+1}$ tiene conto della variabilità simulata.
+    \item \textbf{Stabilità.} Si ripete il clustering cambiando
+        un po' i dati, per esempio ricampionando con reinserimento,
+        prendendo un sottoinsieme o perturbando le misure.
+        Jaccard confronta due gruppi mediante
+        $|A\cap B|/|A\cup B|$. L'ARI confronta due partizioni sulle
+        osservazioni comuni e corregge l'accordo atteso per caso:
+        vale $1$ per partizioni identiche e circa $0$ per accordo
+        vicino a quello casuale. Può anche essere negativo.
+    \item \textbf{Utilità.} Si valuta se i gruppi corrispondono
+        a differenze utili. Per esempio, tre gruppi di servizi
+        hanno senso se richiedono tre politiche operative diverse.
+\end{enumerate}
+
+\section{Esercitazione su Ward e K-means}
+
+\subsection*{Traccia e richiamo}
+
+\noindent Sei studenti hanno dato i pesi AHP qui sotto.
+Dobbiamo trovare tre gruppi e spiegare che cosa conta di più
+in ognuno. Usiamo la distanza euclidea e le medie per colonna.
+
+\begin{center}
+    \begin{tabular}{lrrrr}
+        \hline
+        Studente & Costo & Movida & Cultura & Strutture \\
+        \hline
+        S1 & 0,55 & 0,25 & 0,10 & 0,10 \\
+        S2 & 0,50 & 0,30 & 0,10 & 0,10 \\
+        S3 & 0,15 & 0,60 & 0,15 & 0,10 \\
+        S4 & 0,10 & 0,65 & 0,15 & 0,10 \\
+        S5 & 0,10 & 0,10 & 0,55 & 0,25 \\
+        S6 & 0,15 & 0,10 & 0,50 & 0,25 \\
+        \hline
+    \end{tabular}
+\end{center}
+
+\subsection*{1. Le fusioni di Ward}
+
+\noindent S1 e S2 differiscono solo sul costo e sulla movida.
+La distanza e l'aumento della SSE sono:
+\begin{align*}
+    d(S1,S2)&=\sqrt{0{,}05^2+(-0{,}05)^2}\approx0{,}07,\\
+    \Delta(S1,S2)&=\frac{1\cdot1}{1+1}\cdot\frac{1}{200}
+                  =\frac{1}{400}.
+\end{align*}
+\noindent Anche S3--S4 e S5--S6 hanno costo di fusione $1/400$,
+a pari merito. Sono le prime tre coppie che si formano.
+Per ottenere tre gruppi ci fermiamo qui. Continuando, il costo
+per unire le tre coppie, prese due alla volta, è $57/200$,
+$63/160$ o $351/800$. Il più piccolo è $57/200$, quindi si
+uniscono prima i gruppi $\{S1,S2\}$ e $\{S3,S4\}$, con
+$\Delta=57/200$, e poi questo gruppo si unisce a $\{S5,S6\}$,
+con $\Delta=23/50$.
+Nel grafico della lezione l'altezza è $\sqrt{2\Delta}$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{../images/cluster_ward_dendrogramma.png}
+    \caption{Un taglio del dendrogramma restituisce tre gruppi.}
+    %\label{fig:cluster_ward_dendrogramma}
+\end{figure}
+
+\subsection*{2. Centroidi e significato dei gruppi}
+
+\noindent Con $K=3$ possiamo partire, per esempio, dai prototipi
+S1, S3 e S5. Ciascuno dei tre punti rimanenti è più vicino
+al proprio compagno di coppia. Aggiorniamo i centri e ripetiamo
+le assegnazioni: le tre coppie restano uguali.
+Per capire i centri, prendiamo la prima coppia. Il costo
+medio è $(55\%+50\%)/2=52{,}50\%$. Procediamo così per tutte
+le colonne:
+
+\begin{center}
+    \begin{tabular}{lrrrr}
+        \hline
+        Gruppo & Costo & Movida & Cultura & Strutture \\
+        \hline
+        S1, S2 & 52,50\% & 27,50\% & 10,00\% & 10,00\% \\
+        S3, S4 & 12,50\% & 62,50\% & 15,00\% & 10,00\% \\
+        S5, S6 & 12,50\% & 10,00\% & 52,50\% & 25,00\% \\
+        \hline
+    \end{tabular}
+\end{center}
+\noindent Leggendo il peso più alto chiamiamo i gruppi
+\emph{budget}, \emph{movida} e \emph{cultura}.
+
+\section{Esercitazione su K-means++ con nove dispositivi IoT}
+
+\subsection*{Traccia e richiamo}
+
+\noindent Dobbiamo formare $K=3$ gruppi da nove dispositivi.
+Ogni coppia indica (carico, latenza), già espressi in scale
+comparabili. La lezione fissa l'esito della prima estrazione
+a P1 e usa $u=0{,}50$ e $u=0{,}20$ per le due estrazioni successive,
+nell'ordine P1, \ldots, P9.
+
+\begin{center}
+    \begin{tabular}{c|rrrrrrrrr}
+        \hline
+        Punto & P1 & P2 & P3 & P4 & P5 & P6 & P7 & P8 & P9 \\
+        \hline
+        Carico & 1 & 2 & 1 & 5 & 6 & 5 & 9 & 10 & 9 \\
+        Latenza & 1 & 1 & 2 & 5 & 5 & 6 & 1 & 1 & 2 \\
+        \hline
+    \end{tabular}
+\end{center}
+
+\noindent K-means++ serve a scegliere i centri iniziali.
+Dopo le estrazioni si usa il normale K-means, con assegnazioni
+e medie successive (algoritmo di Lloyd).
+
+\subsection*{1. Estrazione dei tre centri}
+
+\noindent Al primo passo ogni punto ha probabilità $1/9$.
+Nella sequenza data esce P1. A ogni passo successivo $D^2(x)$
+è la distanza al quadrato di $x$ dal \textbf{più vicino} tra
+i centri già estratti. La probabilità del punto è:
+\[
+    P(x)=\frac{D^2(x)}{\sum_j D^2(x_j)}.
+\]
+\noindent Per esempio, P4 dista al quadrato da P1
+$(5-1)^2+(5-1)^2=32$. Dopo l'estrazione di P7 si calcolano
+le distanze da entrambi i centri e si prende il minimo.
+Per P5, scegliamo il minore tra $41$ e $25$, quindi $25$.
+
+\begin{center}
+    \begin{tabular}{c|rr|r}
+        \hline
+        Punto & $d^2$ da P1 & $d^2$ da P7 & Minimo dopo P7 \\
+        \hline
+        P1 & 0 & 64 & 0 \\
+        P2 & 1 & 49 & 1 \\
+        P3 & 1 & 65 & 1 \\
+        P4 & 32 & 32 & 32 \\
+        P5 & 41 & 25 & 25 \\
+        P6 & 41 & 41 & 41 \\
+        P7 & 64 & 0 & 0 \\
+        P8 & 81 & 1 & 1 \\
+        P9 & 65 & 1 & 1 \\
+        \hline
+        Totale & 326 & & 102 \\
+        \hline
+    \end{tabular}
+\end{center}
+
+\noindent Per il secondo centro usiamo la prima colonna di
+distanze. P7 ha probabilità $64/326\approx19{,}63\%$.
+Sommiamo le probabilità in ordine. Fino a P6 la somma è
+$116/326$, fino a P7 è $180/326$. Il valore $0{,}50$ cade
+in questo intervallo, quindi esce \textbf{P7}.
+
+\noindent Per il terzo centro usiamo la colonna dei minimi.
+Fino a P3 la somma è $2/102$, fino a P4 è $34/102$.
+Il valore $0{,}20$ cade in questo intervallo, quindi esce
+\textbf{P4}. Il punto più lontano ha più probabilità, ma
+l'estrazione può scegliere un altro punto.
+
+\subsection*{2. Assegnazioni e aggiornamento dei centroidi}
+
+\noindent Nell'ordine, i centri sono P1, P7, P4. Alle prime
+due colonne di distanze aggiungiamo quella da P4. Assegniamo
+ogni punto alla colonna con il numero più piccolo:
+
+\begin{center}
+    \begin{tabular}{crrrc}
+        \hline
+        Punto & $d^2$ da P1 & $d^2$ da P7 & $d^2$ da P4 & Gruppo \\
+        \hline
+        P1 & 0 & 64 & 32 & 1 \\
+        P2 & 1 & 49 & 25 & 1 \\
+        P3 & 1 & 65 & 25 & 1 \\
+        P4 & 32 & 32 & 0 & 3 \\
+        P5 & 41 & 25 & 1 & 3 \\
+        P6 & 41 & 41 & 1 & 3 \\
+        P7 & 64 & 0 & 32 & 2 \\
+        P8 & 81 & 1 & 41 & 2 \\
+        P9 & 65 & 1 & 25 & 2 \\
+        \hline
+    \end{tabular}
+\end{center}
+
+\noindent Sostituiamo i centri iniziali con le medie dei punti assegnati:
+\begin{align*}
+    \mu_1&=((1+2+1)/3,(1+1+2)/3)=(4/3,4/3),\\
+    \mu_2&=((9+10+9)/3,(1+1+2)/3)=(28/3,4/3),\\
+    \mu_3&=((5+6+5)/3,(5+5+6)/3)=(16/3,16/3).
+\end{align*}
+
+\noindent Ricalcolando le distanze, ogni punto resta nel proprio
+gruppo. Per esempio, P5 dista al quadrato circa $35{,}22$,
+$24{,}56$ e $0{,}56$ dai nuovi centri. Resta nel gruppo 3.
+La SSE iniziale è $6$ (due contributi da $1$ per gruppo).
+Dopo l'aggiornamento ogni gruppo contribuisce
+$2/9+5/9+5/9=4/3$. La nuova SSE è quindi $4$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{../images/cluster_kmeans_iot.png}
+    \caption{Gruppi finali e centroidi dei nove dispositivi.}
+    %\label{fig:cluster_kmeans_iot}
+\end{figure}
+
+\section{Fuzzy C-means}
+
+\noindent Come già visto negli insiemi fuzzy, un grado misura
+quanto un elemento si adatta a una descrizione. Qui a ogni
+punto $i$ assegniamo un grado $u_{ik}$ per ciascun gruppo $k$.
+In Fuzzy C-means, per costruzione, i gradi di una stessa riga
+sommano a $1$. Sono gradi di appartenenza ai gruppi del modello.
+
+\noindent Fissiamo $K$ e $m>1$. Il parametro $m$ regola quanto
+sono sfumati i gruppi. FCM riduce la dispersione ponderata:
+\[
+    J_m=\sum_i\sum_{k=1}^{K}
+        u_{ik}^{\,m}\|x_i-v_k\|^2,\qquad
+    \sum_{k=1}^{K}u_{ik}=1,\quad 0\le u_{ik}\le1.
+\]
+\noindent $x_i$ è il punto e $v_k$ il centro del gruppo.
+Con $d_{ik}=\|x_i-v_k\|$, si alternano due operazioni:
+\begin{align*}
+    u_{ik} &=
+        \frac{1}{\displaystyle\sum_{h=1}^K
+                 (d_{ik}/d_{ih})^{2/(m-1)}},\\
+    v_k &= \frac{\sum_i u_{ik}^{\,m}x_i}{\sum_i u_{ik}^{\,m}}.
+\end{align*}
+\noindent Prima calcoliamo i gradi dai centri, poi aggiorniamo
+i centri con le medie pesate. Un punto più vicino a un centro
+ha più peso nella sua media. Se il punto coincide con un solo
+centro, gli assegniamo grado $1$ lì e $0$ altrove. Se coincide
+con più centri, il grado totale $1$ si ripartisce tra quei centri.
+
+\subsection*{Che cosa cambia quando varia $m$}
+
+\noindent Se $m$ si avvicina a $1$, prevale il centro più vicino
+e i gradi tendono a $0$ o $1$, salvo parità. Con $m$ grande e
+distanze non nulle, i gradi a centri fissi tendono a $1/K$.
+Per esempio, con distanze $2$ e $5$, il grado del centro vicino
+è $1/[1+(2/5)^{2/(m-1)}]$. Vale $97{,}50\%$ per $m=1{,}50$,
+$86{,}21\%$ per $m=2$ e $61{,}26\%$ per $m=5$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{../images/cluster_fcm_parametro_m.png}
+    \caption{Con distanze fisse, aumentando $m$ i gradi si avvicinano.}
+    %\label{fig:cluster_fcm_parametro_m}
+\end{figure}
+
+\subsection*{Come valutare la soluzione fuzzy}
+
+\noindent Il \textbf{PC} cresce quando i gradi sono più netti.
+La \textbf{PE} è più bassa quando i gradi sono meno distribuiti.
+Con $n$ punti e con la convenzione $0\log 0=0$:
+\[
+    PC=\frac{1}{n}\sum_i\sum_k u_{ik}^2,\qquad
+    PE=-\frac{1}{n}\sum_i\sum_k u_{ik}\log u_{ik}.
+\]
+\noindent L'indice \textbf{Xie--Beni} confronta la dispersione
+con la distanza minima tra i centroidi:
+\[
+    XB=\frac{J_m}{n\displaystyle\min_{p\ne q}\|v_p-v_q\|^2}.
+\]
+\noindent Un valore basso è favorevole quando i centri sono distinti.
+Se due centri coincidono, il denominatore è zero.
+Pal e Bezdek riportano $1{,}50\le m\le2{,}50$ come intervallo
+indicativo. Schwämmle e Jensen studiano una domanda diversa:
+quando, su dati randomizzati, i centri tendono a sovrapporsi?
+Da simulazioni ricavano una stima empirica. Per confrontare
+soluzioni si provano più $K$, più $m$ e più inizializzazioni,
+poi si osservano stabilità, separazione e utilità dei gruppi.
+
+\section{Esercitazione su Fuzzy C-means e scelta di $m$}
+
+\subsection*{Traccia e richiamo per il calcolo dei gradi}
+
+\noindent Quattro dispositivi A, B, C e D hanno indici di carico
+$1,2,8,9$. Con $K=2$, $m=2$ e centri iniziali $3$ e $7$,
+calcoliamo gradi e nuovi centri. Per due gruppi, quando
+le distanze sono positive:
+\[
+    u_{i1}=\frac{1}{1+(d_{i1}/d_{i2})^2},
+    \qquad u_{i2}=1-u_{i1}.
+\]
+
+\subsection*{1. Distanze e gradi iniziali}
+
+\noindent Per A le distanze sono $|1-3|=2$ e $|1-7|=6$.
+Il grado nel primo gruppo è $1/[1+(2/6)^2]=9/10$.
+Nel secondo è $1-9/10=1/10$.
+
+\begin{center}
+    \begin{tabular}{crrrrr}
+        \hline
+        Dispositivo & $x_i$ & $d_{i1}$ & $d_{i2}$ & $u_{i1}$ & $u_{i2}$ \\
+        \hline
+        A & 1 & 2 & 6 & $9/10$ & $1/10$ \\
+        B & 2 & 1 & 5 & $25/26$ & $1/26$ \\
+        C & 8 & 5 & 1 & $1/26$ & $25/26$ \\
+        D & 9 & 6 & 2 & $1/10$ & $9/10$ \\
+        \hline
+    \end{tabular}
+\end{center}
+
+\subsection*{2. Nuovi centri e controllo della convergenza}
+
+\noindent Per aggiornare il primo centro usiamo i gradi del
+primo gruppo al quadrato, perché $m=2$:
+\[
+    v_1=
+    \frac{(9/10)^2\cdot1+(25/26)^2\cdot2
+          +(1/26)^2\cdot8+(1/10)^2\cdot9}
+         {(9/10)^2+(25/26)^2+(1/26)^2+(1/10)^2}
+    \approx1{,}58.
+\]
+\noindent Per il secondo usiamo la colonna $u_{i2}$. I dati
+sono simmetrici attorno a $5$, quindi $v_2=10-v_1\approx8{,}42$.
+Con questi centri, ricalcoliamo i gradi. Per esempio, A dista
+circa $0{,}58$ e $7{,}42$ dai due centri. Con la precisione
+completa, i gradi aggiornati sono:
+
+\begin{center}
+    \begin{tabular}{lrr}
+        \hline
+        Dispositivo & Gruppo 1 & Gruppo 2 \\
+        \hline
+        A & 99,39\% & 0,61\% \\
+        B & 99,58\% & 0,42\% \\
+        C & 0,42\% & 99,58\% \\
+        D & 0,61\% & 99,39\% \\
+        \hline
+    \end{tabular}
+\end{center}
+\noindent Ci fermiamo quando il massimo cambiamento di un grado
+da un giro al successivo è minore della tolleranza $\varepsilon$.
+Per esempio, con $\varepsilon=1/1000$ sui gradi da $0$ a $1$,
+la tolleranza è $0{,}10$ punti percentuali. Il primo ricalcolo
+cambia il grado di A di $9{,}39$ punti, quindi si prosegue.
+Con questa tolleranza, al quarto calcolo dei gradi
+il cambiamento massimo è sotto soglia e i centri sono circa
+$1{,}50$ e $8{,}50$.
+
+\subsection*{3. Traccia finale: stimare $m$ da $N$ e $D$}
+
+\noindent Abbiamo $N=120$ dispositivi e $D=5$ indicatori normalizzati.
+Dobbiamo calcolare la stima empirica, confrontarla con $1{,}50$,
+$2$ e $2{,}50$ e spiegare perché la sola funzione $J_m$ non
+basta per decidere. Nella formula, $\ln$ è il logaritmo naturale:
+\begin{align*}
+    \widehat m ={}&1+\left(\frac{1418}{N}+22{,}05\right)D^{-2}\\
+    &+\left(\frac{12{,}33}{N}+0{,}243\right)
+      D^{-0{,}0406\ln N-0{,}1134}.
+\end{align*}
+\noindent Sostituendo $N=120$ e $D=5$, il secondo termine,
+dopo l'$1$, è circa $1{,}35$ e il terzo circa $0{,}21$.
+Con i valori completi si ottiene:
+\[
+    \widehat m(120,5)\approx2{,}57.
+\]
+\noindent È sopra i tre valori proposti ed è vicino a $2{,}50$.
+Per confronto, sostituendo $N=200$ e $D=7$ nella stessa formula
+si ottiene circa $1{,}76$. La stima cambia con le dimensioni
+dei dati e individua una soglia empirica, senza fornire un
+ottimo universale.
+
+\noindent Perché non basta minimizzare $J_m$ tra valori diversi
+di $m$? Perché cambiando $m$ cambiamo anche i pesi $u_{ik}^{m}$.
+Per esempio, $0{,}50^2=1/4$ e $0{,}50^3=1/8$: lo stesso
+errore riceve un contributo minore. Confronteremmo così obiettivi
+diversi. Valutiamo anche separazione dei centri, stabilità e
+interpretabilità. La traccia dà solo $N$ e $D$, quindi possiamo
+stimare la soglia, ma per il confronto serve la telemetria.
+
