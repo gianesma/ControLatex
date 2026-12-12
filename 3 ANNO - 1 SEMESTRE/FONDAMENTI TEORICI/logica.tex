@@ -1601,18 +1601,18 @@ richiedono che entrambe le componenti siano vere. Le formule di
 tipo $\beta$ richiedono che almeno una delle due sia vera.
 
 \begin{center}
-\begin{tabular}{lll@{\qquad}lll}
-    \toprule
-    $\alpha$ & $\alpha_1$ & $\alpha_2$ &
-    $\beta$ & $\beta_1$ & $\beta_2$\\
-    \midrule
-    $\varphi\wedge\psi$ & $\varphi$ & $\psi$ &
-    $\varphi\vee\psi$ & $\varphi$ & $\psi$\\
-    $\neg(\varphi\vee\psi)$ & $\neg\varphi$ & $\neg\psi$ &
-    $\neg(\varphi\wedge\psi)$ & $\neg\varphi$ & $\neg\psi$\\
-    $\neg(\varphi\to\psi)$ & $\varphi$ & $\neg\psi$ &
-    $\varphi\to\psi$ & $\neg\varphi$ & $\psi$\\
-    \bottomrule
+\begin{tabular}{|c|ccc|cccc|}
+    \hline
+    \textbf{Regola} & $\alpha$ & $\alpha_1$ & $\alpha_2$ &
+    &  $\beta$ & $\beta_1$ & $\beta_2$ \\
+    \hline
+    & $\varphi\wedge\psi$ & $\varphi$ & $\psi$ &
+    & $\varphi\vee\psi$ & $\varphi$ & $\psi$\\
+    & $\neg(\varphi\vee\psi)$ & $\neg\varphi$ & $\neg\psi$ &
+    & $\neg(\varphi\wedge\psi)$ & $\neg\varphi$ & $\neg\psi$\\
+    & $\neg(\varphi\to\psi)$ & $\varphi$ & $\neg\psi$ &
+    & $\varphi\to\psi$ & $\neg\varphi$ & $\psi$\\
+    \hline
 \end{tabular}
 \end{center}
 
@@ -1696,7 +1696,7 @@ ramo con $Q\wedge R$. Aggiunti $Q$ e $R$ al secondo ramo,
 $\neg Q\vee\neg R$ apre due alternative, che si chiudono
 rispettivamente per la presenza di $Q$ e di $R$
 
-\subsection{Correttezza e completezza}
+\subsection{Correttezza e completezza (NN)}
 Un ramo è \textbf{soddisfacibile} se esiste un'interpretazione
 che rende vere tutte le formule che vi compaiono. Le regole
 $\alpha$ e di doppia negazione conservano ogni modello del ramo,
@@ -1878,27 +1878,28 @@ Sul ramo con $Q$, la seconda e la quarta clausola impongono
 $P$ e $\neg P$, perché le alternative $\neg Q$ si chiudono.
 Anche il tableau conferma quindi l'insoddisfacibilità.
 
-\subsubsection*{Esercizi}
-Per verificare la validità di una formula, si costruisce il tableau
-della sua negazione. Per verificare l'equivalenza di $A$ e $B$,
-si può cercare di chiudere i tableaux di $A\wedge\neg B$ e
-$B\wedge\neg A$, le due formule che descrivono i casi in cui
-$A$ e $B$ hanno valori diversi.
+% \subsubsection*{Esercizi}
+% Per verificare la validità di una formula, si costruisce il tableau
+% della sua negazione. Per verificare l'equivalenza di $A$ e $B$,
+% si può cercare di chiudere i tableaux di $A\wedge\neg B$ e
+% $B\wedge\neg A$, le due formule che descrivono i casi in cui
+% $A$ e $B$ hanno valori diversi.
 
-\begin{itemize}
-    \item Mostrare che sono insoddisfacibili
-          $(p\equiv q)\equiv(\neg q\equiv p)$ e
-          $\neg((\neg q\to\neg p)\to((\neg q\to p)\to q))$
-    \item Mostrare che sono soddisfacibili
-          $(p\equiv q)\to(\neg q\equiv p)$ e
-          $\neg((p\vee q)\to((\neg p\wedge q)\vee p\vee\neg q))$
-    \item Mostrare che sono valide
-          $(p\to q)\to((p\to\neg q)\to\neg p)$ e
-          $(p\to r)\to((p\vee q)\to(r\vee q))$
-    \item Trovare tutti i modelli di
-          $(q\to(p\wedge r))\wedge\neg((p\vee r)\to q)$ e di
-          $\neg(((p\to q)\wedge((p\wedge q)\to r))\to(\neg p\to r))$
-    \item Mostrare le equivalenze fra $p\to\neg p$ e $\neg p$,
-          fra $p\to q$ e $\neg q\to\neg p$ e infine fra
-          $(p\vee q)\wedge(p\vee\neg q)$ e $p$
-\end{itemize}
+% \begin{itemize}
+%     \item Mostrare che sono insoddisfacibili
+%           $(p\equiv q)\equiv(\neg q\equiv p)$ e
+%           $\neg((\neg q\to\neg p)\to((\neg q\to p)\to q))$
+%     \item Mostrare che sono soddisfacibili
+%           $(p\equiv q)\to(\neg q\equiv p)$ e
+%           $\neg((p\vee q)\to((\neg p\wedge q)\vee p\vee\neg q))$
+%     \item Mostrare che sono valide
+%           $(p\to q)\to((p\to\neg q)\to\neg p)$ e
+%           $(p\to r)\to((p\vee q)\to(r\vee q))$
+%     \item Trovare tutti i modelli di
+%           $(q\to(p\wedge r))\wedge\neg((p\vee r)\to q)$ e di
+%           $\neg(((p\to q)\wedge((p\wedge q)\to r))\to(\neg p\to r))$
+%     \item Mostrare le equivalenze fra $p\to\neg p$ e $\neg p$,
+%           fra $p\to q$ e $\neg q\to\neg p$ e infine fra
+%           $(p\vee q)\wedge(p\vee\neg q)$ e $p$
+% \end{itemize}
+% DA FARE
