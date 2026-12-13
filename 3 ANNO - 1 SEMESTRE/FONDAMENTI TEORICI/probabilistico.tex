@@ -2,34 +2,29 @@
 
 
 \section{Introduzione}
-In un \textbf{algoritmo deterministico}, fissato l'input, tutte le scelte sono fissate e già decise in precedenza,
-ciò ci permette di comprendere prima di ogni possibile esecuzione dell'algoritmo, la sua complessità 
-computazional. Con gli \textbf{algoritmo probabilistici} viene stravolta la visione degli algoritmi che abbiamo affrontato fino ad adesso.
-Bisogna innanzitutto precisare che la distribuzione di probabilità non riguarda gli input, che rimangono fissati, ma solo
-le scelte interne dell'algoritmo e le possibili esecuzioni. \\
-Questa \textbf{casualità} ci fa porre due domande fondamentali:
+\noindent In un \textbf{algoritmo deterministico}, fissato l'input, resta fissata anche l'intera esecuzione. Un \textbf{algoritmo probabilistico} usa scelte casuali interne, perciò lo stesso input può produrre esecuzioni diverse. La distribuzione di probabilità riguarda queste scelte e viene studiata per ciascun input fissato.
+
+\noindent Ci poniamo due domande:
 \begin{center}
     Come varia il tempo di calcolo?\\
     Con quale probabilità la risposta è corretta?
 \end{center}
-Infatti il numero di passi dell'algoritmo può variare anche in diverse esecuzioni di uno stesso input e c'è sempre una probabilità 
-che venga restituita una risposta errata. In questa sezione vedremo come gestire gli algoritmi e i modelli computazionali probabilistici. \smallskip\\
-Ora facciamo un ripasso sul \textbf{calcolo delle probabilità} vedendo delle definizioni fondamentali di base:\smallskip\\
-\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+\noindent Il numero di passi può variare e, a seconda dell'algoritmo, anche il risultato può dipendere dalle scelte casuali. Riprendiamo le definizioni utili per misurare queste due quantità.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
     Ecco le definizioni di base per il calcolo della probabilità.
    \begin{itemize}
     \item Un \textbf{esperimento aleatorio} è una procedura che, a condizioni fissate, può produrre esiti differenti.
     (es. lancio di una moneta)
     \item L'\textbf{insieme degli esiti possibili} è l'insieme dei risultati possibili che l'esperimento aleatorio può ottenere.
-    (es. lancio di una moneta con risultati $\{  TT,TC,CT,CC  \}$)
+    (ad esempio due lanci di una moneta, con esiti $\{TT,TC,CT,CC\}$)
     \item Un \textbf{evento} è un insieme di esiti possibili di cui ci interesserà la frequenza relativa.\\
     (es. evento $A:$ "Esattamente una testa su due monete". $A = \{ TC,CT \}$ )
-    \item La \textbf{frequenza relativa} degli eventi di un esperimento definisce la probabilità degli eventi di quell'esperimento.\\
-    (es. la frequenza relativa all'evento "esattamente due teste e esattamente due croci" è $\frac{1}{4}$)
+    \item La \textbf{frequenza relativa} di un evento è la frazione di prove in cui si verifica. Ripetendo molte volte l'esperimento in modo indipendente, questa frequenza stima la probabilità dell'evento. Ad esempio, in due lanci indipendenti di una moneta equa, avere due teste ha probabilità $\frac14$
    \end{itemize}
-\end{definition}}}\smallskip\\
-Ora passiamo alle definizioni riguardanti \textbf{spazi di probabilità finiti}:\smallskip\\
-\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+\end{definition}}}\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
    Sia $A$ un insieme:
    \begin{itemize}
     \item L'\textbf{insieme delle parti di $\bm{A}$}, denotato con $P(A)$ è la famiglia di tutti i sottoinsiemi di $A$
@@ -41,27 +36,217 @@ Ora passiamo alle definizioni riguardanti \textbf{spazi di probabilità finiti}:
     Mentre la \textbf{probabilità associata ad uno spazio} è una funzione:
     \[  Pr: P(\Omega) \to [0,1]        \]
    \end{itemize}
-\end{definition}}}\medskip\\
-Due eventi $A$ e $B$ sonon \textbf{indipendenti} se
+\end{definition}}}\medskip
+
+\noindent Due eventi $A$ e $B$ sono \textbf{indipendenti} se
 \[      Pr(A \cap B) = Pr(A)\cdot Pr(B)   \]
-Possiamo generalizzare questo concetto considerando un insieme di $n$ eventi $A_1,A_2,...,A_n$.
-Un insieme di $n$ eventi sono \textbf{mutualmente indipendenti} se per ogni insieme non vuoto $I \subseteq [1,...,n]$ vale
+\noindent Gli eventi $A_1,\ldots,A_n$ sono \textbf{mutuamente indipendenti} se per ogni insieme non vuoto $I\subseteq\{1,\ldots,n\}$ vale
 \[  Pr \left(  \bigcap_{i \in I} A_i  \right)  = \prod_{i \in I} Pr(A_i)            \]
-Ora vediamo le definizioni riguardanti le variabili aleatorie e il valore atteso:\smallskip\\
-\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
     Ecco le definizioni:
     \begin{itemize}
-        \item Una \textbf{variabile aleatoria} su uno spazio di probabilità $S = \Omega, p$
+        \item Una \textbf{variabile aleatoria} su uno spazio di probabilità $S=(\Omega,p)$
         è una funzione $X: \Omega \to \mathbb{R}$ che associa un valore numerico a ogni esito dell'esperimento.
-        \item Sia $X$ una variabile aleatoria su $S = (\Omega,p)$. La probabilità che $X$ assuma valore $v$ è 
+        \item Sia $X$ una variabile aleatoria nello spazio $S=(\Omega,p)$ già definito. La probabilità che $X$ assuma valore $v$ è
         \[ Pr(X = v) = Pr\big( \{ o \in \Omega \ | \ X(o) = v     \}   \big)         \]
         \item Il \textbf{valore atteso} di una variabile aleatoria $X$ su $S= (\Omega,p)$ è definita come segue:
         \[ E[X] = \sum_{o \in \Omega}\ p(o)X(o)       \]
     \end{itemize}
-\end{definition}}}\smallskip\\
-Un importante proprietà del valore atteso è che è un operatore \textbf{lineare}.
-%  finire linearità valore atteso
+\end{definition}}}\smallskip
+
+\noindent Il valore atteso è \textbf{lineare}. Distribuendo la somma nella sua definizione si ottiene, anche per variabili dipendenti:
+\[
+E\left[\sum_{i=1}^{m}X_i\right]=\sum_{i=1}^{m}E[X_i]
+\]
+\noindent Per un evento $A$ definiamo la \textbf{variabile indicatrice} $\mathbf{1}_A$, che vale $1$ sugli esiti di $A$ e $0$ sugli altri. Nella somma per il valore atteso contribuiscono soltanto gli esiti di $A$, per cui $E[\mathbf{1}_A]=\Pr(A)$ per definizione. Ad esempio, se $A_i$ indica che il lancio $i$ dà testa, la somma $\sum_i\mathbf{1}_{A_i}$ conta le teste nei lanci. Con una moneta equa, il suo valore atteso è $n/2$
 
 
 \section{Algoritmi probabilistici}
+\noindent Distinguiamo due famiglie in base alla garanzia che vogliamo ottenere:
+\begin{itemize}
+    \item Un algoritmo \textbf{Las Vegas} restituisce una risposta corretta ogni volta che termina. La casualità può incidere sul tempo di esecuzione, che si analizza in valore atteso
+    \item Un algoritmo \textbf{Monte Carlo} ha un limite uniforme sul tempo delle esecuzioni, ma ammette una probabilità di errore. Per un problema di decisione l'errore è \textbf{unilaterale} se può verificarsi su un solo tipo di istanza, positiva o negativa, e \textbf{bilaterale} se può verificarsi su entrambi
+\end{itemize}
+
+\subsection{Quicksort randomizzato}
+\noindent Supponiamo di avere $n$ chiavi distinte. \textbf{Quicksort} sceglie un pivot $p$, partiziona la sequenza negli elementi minori e maggiori di $p$, ordina ricorsivamente le due parti e le concatena con il pivot in mezzo. Su una parte di dimensione $m$ servono $m-1$ confronti per la partizione. Il costo complessivo dipende dalle dimensioni dei sottoproblemi.
+
+\noindent Per la sequenza $(7,2,5,1,6,3,4)$, scegliere sempre il primo elemento dà inizialmente una partizione di sei elementi e una vuota. Scegliere la mediana $4$ dà invece due parti da tre elementi. La scelta della mediana richiede a sua volta un calcolo, mentre una regola semplice come scegliere sempre il primo elemento produce partizioni sistematicamente sbilanciate su un input già ordinato. Indicando con $C(n)$ il numero di confronti, i due casi estremi soddisfano:
+\[
+\begin{aligned}
+C(n)&=C\bigl(\lfloor(n-1)/2\rfloor\bigr)+C\bigl(\lceil(n-1)/2\rceil\bigr)+(n-1)
+&&\text{partizioni bilanciate}\\
+C(n)&=C(n-1)+(n-1)
+&&\text{pivot sempre estremo}
+\end{aligned}
+\]
+\noindent Nel primo caso abbiamo $O(n\log n)$ confronti, perché ogni livello della ricorsione costa $O(n)$ e ci sono $O(\log n)$ livelli. Nel secondo caso sommiamo $1+\cdots+(n-1)$ e otteniamo $\Theta(n^2)$
+
+\noindent \textbf{Quicksort randomizzato} sceglie il pivot uniformemente tra le chiavi del sottoproblema corrente. L'ordinamento resta corretto per qualunque sequenza di pivot, perché la partizione colloca ogni elemento dal lato giusto del pivot. Anche il caso peggiore rimane quadratico: è possibile estrarre sempre una chiave estrema.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{theorem}
+Su ogni input fissato di $n$ chiavi distinte, il numero atteso di confronti di Quicksort randomizzato è $O(n\log n)$
+\end{theorem}}}\smallskip
+
+\noindent Siano $a_1<\cdots<a_n$ le chiavi in ordine crescente e $X_{ij}$ l'indicatore dell'evento che $a_i$ e $a_j$ vengano confrontate, con $i$ strettamente minore di $j$ nella sequenza ordinata. La coppia viene confrontata se il primo pivot scelto tra $a_i,\ldots,a_j$ è uno dei due estremi. Un pivot interno le separerebbe in due sottoproblemi diversi prima del confronto. Ciascuna delle $j-i+1$ chiavi dell'intervallo ha la stessa probabilità di essere la prima, perciò $E[X_{ij}]=2/(j-i+1)$ per simmetria. Per linearità:
+\[
+E\left[\sum_{i<j}X_{ij}\right]
+=\sum_{d=1}^{n-1}\frac{2(n-d)}{d+1}
+\leq 2n\sum_{d=1}^{n-1}\frac{1}{d+1}
+=O(n\log n)
+\]
+\noindent Quicksort randomizzato è un esempio Las Vegas. Il limite riguarda il numero di confronti. Per il tempo effettivo su una macchina di Turing bisogna contare anche le operazioni sui bit che rappresentano le chiavi. Mergesort raggiunge $O(n\log n)$ confronti anche nel caso peggiore con scelte deterministiche.
+
+\subsection{Verifica di un prodotto di matrici: algoritmo di Freivalds}
+\noindent Date tre matrici quadrate $A,B,C$ di ordine $n$ a coefficienti interi, vogliamo verificare l'uguaglianza $AB=C$ tra il prodotto e la matrice data. Il metodo diretto con la moltiplicazione classica usa $O(n^3)$ operazioni aritmetiche. Freivalds sceglie un vettore $r\in\{0,1\}^n$ generando $n$ bit equi e indipendenti. Calcola $u=Br$, $v=Au$ e $w=Cr$, poi confronta i risultati e risponde sì se coincidono. I tre prodotti matrice--vettore e il confronto richiedono $O(n^2)$ operazioni aritmetiche. Il costo in bit dipende dalla dimensione dei coefficienti.
+
+\noindent Nell'esempio delle slide si usano:
+\[
+A=\begin{pmatrix}1&2\\3&4\end{pmatrix},
+\qquad B=\begin{pmatrix}5&6\\7&8\end{pmatrix},
+\qquad C=\begin{pmatrix}19&23\\43&50\end{pmatrix},
+\qquad AB=\begin{pmatrix}19&22\\43&50\end{pmatrix}
+\]
+\noindent Se $r=(0,1)^{\mathsf T}$ si confrontano le seconde colonne e si rileva la differenza tra le entrate $22$ e $23$ della prima riga. Se $r=(1,0)^{\mathsf T}$ si confrontano le prime colonne, che coincidono, e l'algoritmo accetta erroneamente.
+
+\noindent Se $AB=C$, tutti i vettori producono la risposta corretta. Se $AB\neq C$, poniamo $D=AB-C$ e scegliamo un indice $j$ tale che la colonna $D_{\cdot j}$ sia diversa da zero. Accoppiamo ciascun vettore $r$ con quello ottenuto invertendo il bit in posizione $j$ nel vettore. I prodotti di $D$ per i due vettori differiscono di $\pm D_{\cdot j}$, quindi al più uno dei due può essere nullo. Poiché i vettori sono equiprobabili:
+\[
+\Pr(Dr=0)\leq\frac12
+\]
+\noindent Freivalds è un algoritmo Monte Carlo con errore unilaterale, perché può dare un falso positivo quando $AB\neq C$ in ingresso. Per \textbf{amplificare} l'affidabilità, eseguiamo $k$ prove indipendenti e rispondiamo sì soltanto se tutte confermano il prodotto. L'errore richiede $k$ falsi positivi e ha probabilità al più $2^{-k}$ grazie all'indipendenza. Il costo è $O(kn^2)$ operazioni aritmetiche.
+
+\section{Macchina di Turing probabilistica}
+\subsection{Modello ed esecuzioni}
+\noindent Una macchina deterministica ha una sola esecuzione per input. Una macchina non deterministica può averne diverse e accetta se ne esiste una accettante. Una \textbf{macchina di Turing probabilistica} (MdTP) percorre un singolo ramo in ciascuna prova, selezionando la transizione mediante bit casuali equi e indipendenti.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Una MdTP è una tupla $M=\langle\Sigma,\Gamma,Q,\delta,q_0,q_{\mathrm{yes}},q_{\mathrm{no}},q_{?}\rangle$ con le componenti seguenti. Gli alfabeti di input e nastro sono $\Sigma$ e $\Gamma$, con $\Sigma\subseteq\Gamma$ e il blank $\sqcup$ riservato al nastro. L'insieme finito $Q$ contiene lo stato iniziale $q_0$ e tre stati finali distinti: $q_{\mathrm{yes}}$ per l'accettazione, $q_{\mathrm{no}}$ per il rifiuto e $q_{?}$ per l'esito inconcludente. Posto $Q'=Q\setminus\{q_{\mathrm{yes}},q_{\mathrm{no}},q_{?}\}$, la funzione di transizione è:
+\[
+\delta\colon Q'\times\Gamma\times\{0,1\}\longrightarrow Q\times\Gamma\times\{\leftarrow,\rightarrow,-\}
+\]
+\end{definition}}}\smallskip
+
+\noindent Una transizione può anche dipendere soltanto dallo stato e dal simbolo letto: basta definire lo stesso esito per entrambi i bit. Un modello equivalente legge un bit alla volta da un nastro casuale aggiuntivo, senza poter tornare sui bit già consumati.
+
+\noindent Riprendiamo la configurazione $(\sigma,q,\tau)$ della macchina di Turing. Su input $x$ si parte da $(\varepsilon,q_0,x)$ con la testina a sinistra. Scriviamo $C\xrightarrow[b]{M} C'$ se la configurazione $C'$ si ottiene da $C$ usando il bit casuale $b$ per scegliere la transizione. Ad esempio, se $\delta(q,a,b)=(q',c,\rightarrow)$, allora vale:
+\[
+(\sigma,q,a\tau)\xrightarrow[b]{M}(\sigma c,q',\tau)
+\]
+\noindent I movimenti a sinistra e a testina ferma seguono le stesse regole del modello deterministico, incluso il blocco all'estremo sinistro del nastro.
+
+\noindent Fissata una sequenza $b_1,b_2,\ldots$, l'esecuzione è la sequenza di configurazioni $C_1,C_2,\ldots$ tale che $C_i\xrightarrow[b_i]{M} C_{i+1}$ fino all'eventuale configurazione finale. Una macchina è \textbf{terminante} se tutte le esecuzioni su ogni input sono finite. Lo stato finale stabilisce se la prova accetta, rifiuta oppure dà esito inconcludente.
+
+\subsection{Probabilità e tempo di esecuzione}
+\noindent Sia $M$ terminante e fissiamo un input $x$ per la macchina. L'albero delle scelte binarie ha profondità finita: se avesse rami arbitrariamente lunghi, scegliendo a ogni passo un figlio con discendenti a profondità arbitraria si costruirebbe un ramo infinito. Possiamo quindi definire uno spazio di probabilità finito sull'insieme $E_M(x)$ delle esecuzioni.
+
+\noindent Se $e$ contiene $\ell$ configurazioni, vengono letti $\ell-1$ bit. Sia $B_e^x$ l'insieme delle stringhe di $\ell-1$ bit che producono la stessa esecuzione. Allora:
+\[
+p(e)=|B_e^x|\,2^{-(\ell-1)}
+\]
+\noindent I prefissi che conducono a una configurazione finale ripartiscono le sequenze casuali: ogni sequenza determina un'unica esecuzione completa. Perciò la somma delle probabilità vale uno. Per calcolare la probabilità di accettazione, rifiuto o esito inconcludente si sommano le probabilità delle esecuzioni che terminano nello stato corrispondente.
+
+\noindent Come nelle slide, indichiamo con $T_{M,x}(e)$ il numero di configurazioni dell'esecuzione. Contare le transizioni sottrarrebbe una unità ad ogni valore senza modificare gli ordini asintotici. Prendendo il massimo sugli input di lunghezza $n$, definiamo:
+\[
+t_M(n)=\max_{|x|=n}\max_{e\in E_M(x)}T_{M,x}(e)
+\qquad
+t_M^E(n)=\max_{|x|=n}E[T_{M,x}]
+\]
+\noindent Il tempo nel caso peggiore massimizza anche sulle scelte casuali. Nel tempo atteso, il massimo resta sugli input e la media riguarda le esecuzioni di ciascun input.
+
+\subsection{Esempio svolto}
+\noindent Consideriamo una macchina con il solo simbolo di input $a$ nell'alfabeto. Per ogni simbolo $a$, uno $0$ fa avanzare la testina e un $1$ porta all'accettazione. Se la testina raggiunge il blank dopo aver letto soltanto zeri, la macchina rifiuta con entrambi i valori del bit successivo. Su input $aaa$ abbiamo:
+\begin{center}
+\begin{tabular}{|l|c|c|c|}
+\hline
+Bit letti & Esito & Probabilità & Configurazioni\\
+\hline
+$1$ & Accetta & $1/2$ & $2$\\
+$01$ & Accetta & $1/4$ & $3$\\
+$001$ & Accetta & $1/8$ & $4$\\
+$0000$ oppure $0001$ & Rifiuta & $1/8$ & $5$\\
+\hline
+\end{tabular}
+\end{center}
+\noindent Le probabilità di accettazione e rifiuto sono rispettivamente $7/8$ e $1/8$ su questo input. Il valore atteso del numero di configurazioni si ottiene con la somma:
+\[2/2+3/4+4/8+5/8=23/8\]
+\noindent In generale, su $a^n$ la probabilità di accettare al $k$-esimo simbolo è $2^{-k}$ e il rifiuto ha probabilità $2^{-n}$ perché servono $n$ zeri iniziali. Il penultimo passo del ramo rifiutante porta sul blank e il successivo porta allo stato finale, per un totale di $n+2$ configurazioni. Quindi:
+\[
+t_M(n)=n+2,\qquad
+t_M^E(n)=\sum_{k=1}^{n}\frac{k+1}{2^k}+\frac{n+2}{2^n}=3-2^{-n}
+\]
+\noindent In questo esempio il tempo nel caso peggiore cresce linearmente e il tempo atteso è limitato da una costante.
+
+\section{Classi di complessità probabilistiche}
+\noindent Le classi seguenti impongono che ogni singola prova termini in tempo polinomiale nel caso peggiore. Cambiano le condizioni sull'esito. Indichiamo con $p_{\mathrm{yes}}(x)$ e $p_{\mathrm{no}}(x)$ le probabilità di accettare e rifiutare su input $x$
+
+\subsection{ZPP: zero errori ed esito inconcludente}
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Un linguaggio $L$ appartiene a \textbf{ZPP} se esiste una MdTP in tempo polinomiale tale che per ogni input $x$:
+\[
+\begin{aligned}
+x\in L &\Longrightarrow p_{\mathrm{yes}}(x)\geq\tfrac12,\quad p_{\mathrm{no}}(x)=0\\
+x\notin L &\Longrightarrow p_{\mathrm{no}}(x)\geq\tfrac12,\quad p_{\mathrm{yes}}(x)=0
+\end{aligned}
+\]
+La macchina può restituire l'esito inconcludente con probabilità al più $1/2$
+\end{definition}}}\smallskip
+
+\noindent Se ripetiamo la prova con bit nuovi fino alla prima risposta conclusiva, la probabilità di essere ancora in attesa dopo $k$ prove è al più $2^{-k}$ per indipendenza. Sommando le probabilità di coda, otteniamo un limite di $\sum_{k\geq 0}2^{-k}=2$ prove in media. La procedura è dunque corretta, termina con probabilità uno e ha tempo atteso polinomiale, sebbene possa avere rami arbitrariamente lunghi. Viceversa, se un algoritmo restituisce sempre la risposta corretta quando termina e ha tempo atteso al più $p(n)$, possiamo fermarlo dopo $2p(n)$ passi con esito inconcludente. La disuguaglianza di Markov garantisce una probabilità di interruzione al più $1/2$
+
+\noindent Il problema \textbf{SET-EQ} chiede se due liste di interi rappresentano lo stesso insieme. Usiamo Quicksort randomizzato per ordinare entrambe, distinguendo eventuali chiavi uguali tramite il loro indice originario, e poi confrontiamo le sequenze dei valori distinti. Se $N$ è il numero totale di elementi, il numero atteso totale di confronti è limitato da $cN\log(N+1)$ per una costante $c$ indipendente dalle liste. Interrompiamo gli ordinamenti se superano complessivamente il doppio di questo limite e diamo esito inconcludente. Per Markov la probabilità di interruzione è al più $1/2$ per ogni input. Negli altri casi il confronto degli insiemi è esatto. Su una MdTP possiamo imporre allo stesso modo un limite polinomiale sui passi complessivi, includendo il costo dei confronti in bit e della generazione uniforme dei pivot.
+
+\noindent Il problema \textbf{MST-BOUND} chiede se un grafo non orientato $G=(V,E)$, con costi $c\colon E\to\mathbb{N}$, ha un albero ricoprente il cui costo totale rispetti il limite $k$ dato in input. Un albero ricoprente contiene tutti i vertici ed è connesso e aciclico. Possiamo calcolarne uno di costo minimo con Kruskal, rifiutando se il grafo è disconnesso o se il costo minimo supera il limite imposto. Il problema è quindi in \textbf{P} e appartiene anche a \textbf{ZPP}.
+
+\subsection{RP, coRP e BPP}
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Un linguaggio $L$ appartiene a una delle classi seguenti se esiste una MdTP in tempo polinomiale che, per ogni $x$, rispetta le probabilità indicate:
+\begin{center}
+\begin{tabular}{|c|c|c|l|}
+\hline
+Classe & $x\in L$ & $x\notin L$ & Errore possibile\\
+\hline
+\textbf{RP} & $p_{\mathrm{yes}}(x)\geq 1/2$ & $p_{\mathrm{yes}}(x)=0$ & Falso negativo\\
+\textbf{coRP} & $p_{\mathrm{no}}(x)=0$ & $p_{\mathrm{no}}(x)\geq 1/2$ & Falso positivo\\
+\textbf{BPP} & $p_{\mathrm{yes}}(x)\geq 2/3$ & $p_{\mathrm{no}}(x)\geq 2/3$ & Bilaterale\\
+\hline
+\end{tabular}
+\end{center}
+\end{definition}}}\smallskip
+
+\noindent Possiamo convertire $q_{?}$ in rifiuto per \textbf{RP}, in accettazione per \textbf{coRP} e in uno qualunque dei due esiti per \textbf{BPP}, conservando le condizioni della tabella. Scambiare accettazione e rifiuto mostra che $L\in\textbf{coRP}$ se e solo se $\overline L\in\textbf{RP}$
+
+\noindent Nell'esempio delle matrici, \textbf{MATPROD} è il linguaggio delle triple codificate con $AB=C$ valido. Freivalds accetta sempre su queste istanze e rifiuta con probabilità almeno $1/2$ quando il prodotto è diverso. Quindi \textbf{MATPROD} appartiene a \textbf{coRP}. Invertendo il risultato si ottiene una procedura \textbf{RP} per \textbf{Non-MATPROD}, il problema di decidere se $AB\neq C$
+
+\subsection{Amplificazione}
+\noindent Eseguiamo $k$ prove indipendenti sullo stesso input. Per \textbf{RP} accettiamo se almeno una prova accetta. Un falso negativo richiede che tutte le prove falliscano. Per \textbf{coRP} rifiutiamo se almeno una prova rifiuta. Un falso positivo richiede che tutte le prove falliscano. In ciascun caso il lato senza errore resta tale e la probabilità di errore sull'altro lato scende ad al più $2^{-k}$
+
+\noindent Per \textbf{BPP} scegliamo $k$ dispari e usiamo la \textbf{maggioranza}. Su ogni input, il numero $S$ di risposte corrette ha valore atteso almeno $2k/3$ per linearit'. La maggioranza sbaglia soltanto se $S\leq k/2$ sulle $k$ prove effettuate. Poiché le prove sono indipendenti, un limite di concentrazione per variabili di Bernoulli, ad esempio la disuguaglianza di Hoeffding, dà:
+\[
+\Pr(S\leq k/2)\leq \exp(-2k(2/3-1/2)^2)=\exp(-k/18)
+\]
+\noindent Con $k=O(\log(1/\epsilon))$ prove si ottiene errore al più $\epsilon$ in tutte e tre le classi. Se una prova ha costo polinomiale $p(n)$, le ripetizioni costano $O(kp(n))$, anche quando si sceglie un numero polinomiale di prove per rendere l'errore esponenzialmente piccolo.
+
+\subsection{Relazioni tra le classi}
+\noindent Una macchina deterministica ignora i bit casuali e decide senza esito inconcludente, perciò \textbf{P} è contenuta in \textbf{ZPP}. La ripetizione con un numero costante di prove porta l'errore unilaterale da $1/2$ ad al più $1/3$, quindi $\textbf{RP}\subseteq\textbf{BPP}$ e $\textbf{coRP}\subseteq\textbf{BPP}$
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{theorem}
+$\textbf{RP}\subseteq\textbf{NP}$ e $\textbf{ZPP}=\textbf{RP}\cap\textbf{coRP}$
+\end{theorem}}}\smallskip
+
+\noindent Per $\textbf{RP}\subseteq\textbf{NP}$, una macchina non deterministica può scegliere i bit che la macchina probabilistica avrebbe estratto e simulare la prova in tempo polinomiale. Su un'istanza positiva c'è almeno una sequenza che porta all'accettazione, perché la probabilità di accettare è almeno $1/2$ su tali istanze. Su un'istanza negativa nessuna sequenza porta all'accettazione, perché ciascun prefisso finito ha probabilità positiva e la probabilità complessiva di accettare è zero.
+
+\noindent Per $\textbf{ZPP}\subseteq\textbf{RP}\cap\textbf{coRP}$, partiamo da una macchina \textbf{ZPP}. Trasformando $q_{?}$ in rifiuto otteniamo una macchina \textbf{RP}. Trasformandolo in accettazione otteniamo una macchina \textbf{coRP}. Le risposte conclusive originarie conservano tutte la loro correttezza.
+
+\noindent Per l'inclusione opposta, siano $M_1$ una macchina \textbf{RP} e $M_2$ una macchina \textbf{coRP} per lo stesso linguaggio. Simuliamo entrambe. Accettiamo se $M_1$ accetta e rifiutiamo se $M_2$ rifiuta. Negli altri casi diamo esito inconcludente. Su $x\in L$ soltanto l'accettazione può essere conclusiva e avviene con probabilità almeno $1/2$ grazie alla garanzia di $M_1$ sulle istanze positive. Su $x\notin L$ vale la stessa garanzia per il rifiuto. Otteniamo così una macchina \textbf{ZPP}.
+
+\noindent Il quadro delle inclusioni mostrate è:
+\[
+\begin{aligned}
+\textbf{P}\subseteq\textbf{ZPP}=\textbf{RP}\cap\textbf{coRP}
+&\subseteq\textbf{RP}\subseteq\textbf{BPP}\\
+\textbf{ZPP}&\subseteq\textbf{coRP}\subseteq\textbf{BPP}
+\end{aligned}
+\]
+\noindent La domanda posta nelle slide è se $\textbf{P}=\textbf{BPP}$, cioè se ogni decisione in tempo polinomiale con errore probabilistico limitato ammetta anche un algoritmo deterministico in tempo polinomiale.
 
