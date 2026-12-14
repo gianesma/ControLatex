@@ -608,3 +608,347 @@ $(P(x)\equiv P(y))\to x=y$ & Soddisfacibile, non valida \\
     \[\forall x\forall y\,((Cane(x)\wedge Cane(y))\to x=y)\]
 \end{itemize}
 \noindent La formula $(\exists x\,Cane(x))\wedge(\exists y\,Cane(y))$ afferma soltanto che esiste almeno un cane: possiamo usare lo stesso oggetto come testimone per entrambi i quantificatori. Inoltre ``ogni cane ha una coda'' è vera anche in un'interpretazione senza cani, mentre ``non tutti i cani sono bianchi'' richiede l'esistenza di almeno un cane non bianco.
+\section{Logica e basi di dati}
+\subsection{Una base di dati come interpretazione}
+\noindent Nella sezione sulle proprietà computazionali abbiamo visto che una formula può essere valutata in una struttura finita data. Una \textbf{base di dati relazionale} fornisce proprio una struttura di questo tipo: ogni tabella interpreta un predicato e ogni riga rende vero un atomo. Se la tabella $P$ ha $n$ colonne, alla riga $(a_1,\ldots,a_n)$ corrisponde il fatto $P(a_1,\ldots,a_n)$
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Il \textbf{dominio attivo} di una base di dati $D$, denotato con $\operatorname{adom}(D)$, è l'insieme dei valori che compaiono nelle sue tabelle. Il linguaggio $L_D$ ha una costante per ciascun valore del dominio attivo e un predicato $P/n$ per ogni tabella $P$ con $n$ colonne. Comprende l'uguaglianza ed eventualmente altri predicati interpretati, come $<$ e $\leq$. L'insieme dei simboli di funzione è vuoto
+\end{definition}}}\smallskip
+
+\noindent Nell'interpretazione associata a $D$, ciascuna costante denota il valore che rappresenta. Costanti diverse denotano quindi valori diversi (\textbf{ipotesi dei nomi unici}). L'estensione $P^D$ di un predicato relazionale $P$ è l'insieme delle righe della sua tabella. I quantificatori variano sul dominio attivo, che è finito perché sono finite le tabelle.
+
+\noindent Nell'esempio delle slide il dominio attivo è $\{1,2,3,4,5\}$ e i predicati $Madre(x,y)$ e $Amici(x,y)$ significano rispettivamente che $y$ è la madre di $x$ e che $y$ è amico di $x$. Le due relazioni sono:
+\[
+\begin{aligned}
+Madre^D &= \{(1,2),(2,3),(3,4),(4,5)\}\\
+Amici^D &= \{(1,2),(2,1),(3,4),(4,3),(4,2),(2,4),(4,1),(1,4),(4,4)\}
+\end{aligned}
+\]
+
+\subsection{Calcolo relazionale}
+\noindent Una formula aperta può essere usata come \textbf{interrogazione} (\textit{query}). Le variabili libere determinano le colonne del risultato e le variabili quantificate servono a verificare le condizioni della query. Questa è l'idea del \textbf{calcolo relazionale} introdotto da Codd.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Sia $\varphi$ una formula con variabili libere $x_1,\ldots,x_k$. L'espressione del calcolo relazionale $Q=\{(x_1,\ldots,x_k)\mid\varphi(x_1,\ldots,x_k)\}$ restituisce la relazione:
+\[
+Q(D)=\{(a_1,\ldots,a_k)\in\operatorname{adom}(D)^k\mid D\models\varphi[a_1,\ldots,a_k]\}
+\]
+La scrittura $\varphi[a_1,\ldots,a_k]$ indica che assegniamo $a_i$ alla variabile libera $x_i$. Se $k=0$, la query è \textbf{booleana}: restituisce $\{()\}$ se la formula è vera e $\emptyset$ se è falsa
+\end{definition}}}\smallskip
+
+\noindent Nell'esempio precedente, la query $\{(x,y)\mid\exists z\,(Madre(x,z)\wedge Madre(z,y))\}$ restituisce le coppie in cui $y$ è la madre della madre di $x$. La variabile $z$ collega due tuple di $Madre$ e il risultato è $\{(1,3),(2,4),(3,5)\}$
+
+\noindent Per trovare chi ha una madre che è amica di tutti i suoi amici, scriviamo:
+\[
+\{(x)\mid\exists y\,(Madre(x,y)\wedge\forall z\,(Amici(x,z)\to Amici(y,z)))\}
+\]
+\noindent In $D$ il risultato contiene soltanto $3$: il suo unico amico è $4$, che compare anche tra gli amici di sua madre $4$. Il quantificatore esistenziale richiede che esista una madre anche quando $x$ è privo di amici.
+
+\subsection{Equivalenza con l'algebra relazionale}
+\noindent L'\textbf{algebra relazionale} costruisce il risultato applicando operatori alle relazioni, mentre il calcolo relazionale descrive le tuple che devono appartenere al risultato. Una query è \textbf{indipendente dal dominio} quando, fissate le estensioni delle relazioni e il significato delle costanti, ampliare il dominio su cui variano le variabili lascia invariato il risultato. Ad esempio, $\{(x)\mid\neg P(x)\}$ dipende dal dominio: aggiungendo un nuovo valore estraneo a $P$, lo si aggiunge anche al risultato. Con la semantica del dominio attivo, invece, il complemento viene calcolato rispetto ai valori presenti nelle tabelle.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{theorem}[Teorema di Codd]
+Per ogni espressione $E$ dell'algebra relazionale esiste una query $Q$ del calcolo relazionale con $E(D)=Q(D)$ per ogni base di dati $D$. Viceversa, per ogni query del calcolo relazionale indipendente dal dominio esiste un'espressione dell'algebra relazionale che restituisce lo stesso risultato su ogni $D$
+\end{theorem}}}\smallskip
+
+\noindent Per dimostrare la prima direzione procediamo per \textbf{induzione sulla struttura} dell'espressione algebrica. Una relazione di base $P$ si traduce nell'atomo $P(\vec{x})$. Date le formule per le sottoespressioni, costruiamo quella per l'espressione composta:
+\begin{itemize}
+    \item Una \textbf{selezione} aggiunge per congiunzione la condizione sulle colonne
+    \item Una \textbf{proiezione} quantifica esistenzialmente le variabili delle colonne scartate
+    \item Un \textbf{prodotto cartesiano} congiunge le formule dopo aver dato nomi distinti alle loro variabili. Un \textbf{join} aggiunge le uguaglianze richieste e può eliminare le colonne duplicate tramite proiezione
+    \item L'\textbf{unione} si traduce in una disgiunzione e la \textbf{differenza} in una congiunzione con la negazione della seconda formula. In entrambi i casi si fanno coincidere le variabili libere secondo l'ordine delle colonne
+    \item La \textbf{rinomina} cambia i nomi delle colonne, che possiamo rappresentare rinominando le variabili corrispondenti
+\end{itemize}
+
+\subsection{Esercizio svolto sulle interrogazioni}
+\noindent Consideriamo lo schema $Movie(title,director,actor)$ e $Schedule(theater,mtitle)$. Usiamo tre relazioni ausiliarie dell'algebra relazionale. $C$ contiene i cinema presenti in programmazione, $T$ contiene i titoli diretti da Tarantino e $S$ contiene le coppie cinema--titolo, con la colonna $mtitle$ rinominata in $title$:
+\[
+\begin{aligned}
+C &= \pi_{theater}(Schedule) & S &= \rho_{title\leftarrow mtitle}(Schedule)\\
+T &= \pi_{title}(\sigma_{director=\text{Tarantino}}(Movie))
+\end{aligned}
+\]
+\noindent Nel calcolo usiamo le seguenti abbreviazioni per le condizioni corrispondenti:
+\[
+C(x)\equiv\exists y\,Schedule(x,y)
+\qquad T(y)\equiv\exists z\,Movie(y,\mathrm{Tarantino},z)
+\]
+\begin{enumerate}
+    \item \textit{Cinema che proiettano almeno un film di Tarantino}
+    \[
+    \{(x)\mid\exists y\,(Schedule(x,y)\wedge T(y))\}
+    \qquad \pi_{theater}(S\bowtie T)
+    \]
+    \item \textit{Cinema che non proiettano alcun film di Tarantino}
+    \[
+    \{(x)\mid C(x)\wedge\neg\exists y\,(Schedule(x,y)\wedge T(y))\}
+    \qquad C\setminus\pi_{theater}(S\bowtie T)
+    \]
+    \item \textit{Cinema che proiettano soltanto film di Tarantino}
+    \[
+    \{(x)\mid C(x)\wedge\forall y\,(Schedule(x,y)\to T(y))\}
+    \qquad C\setminus\pi_{theater}(S\setminus(S\bowtie T))
+    \]
+    \item \textit{Cinema che proiettano tutti i film di Tarantino}
+    \[
+    \{(x)\mid C(x)\wedge\forall y\,(T(y)\to Schedule(x,y))\}
+    \qquad C\setminus\pi_{theater}((C\times T)\setminus S)
+    \]
+\end{enumerate}
+\noindent Nella terza query eliminiamo i cinema che hanno in programma un titolo estraneo a $T$. Nella quarta eliminiamo quelli a cui manca un titolo di $T$. Se $T$ è vuoto, la quarta restituisce tutti i cinema di $C$ perché nessun titolo richiesto può mancare. La condizione $C(x)$ limita le risposte ai cinema presenti in programmazione.
+
+\noindent Per scrivere le stesse interrogazioni in SQL, anteponiamo la clausola \texttt{WITH} seguente a ciascuna delle quattro istruzioni \texttt{SELECT}. Usiamo la semantica insiemistica delle slide, con valori senza \texttt{NULL}.
+\begin{lstlisting}[language=SQL,basicstyle=\ttfamily\small]
+WITH C AS (SELECT DISTINCT theater FROM Schedule),
+     T AS (SELECT DISTINCT title FROM Movie
+           WHERE director = 'Tarantino')
+\end{lstlisting}
+\begin{lstlisting}[language=SQL,basicstyle=\ttfamily\small]
+-- Almeno uno
+SELECT c.theater FROM C c
+WHERE EXISTS (SELECT 1 FROM Schedule s JOIN T ON s.mtitle = T.title
+              WHERE s.theater = c.theater);
+
+-- Nessuno
+SELECT c.theater FROM C c
+WHERE NOT EXISTS (SELECT 1 FROM Schedule s JOIN T ON s.mtitle = T.title
+                  WHERE s.theater = c.theater);
+
+-- Soltanto
+SELECT c.theater FROM C c
+WHERE NOT EXISTS (
+    SELECT 1 FROM Schedule s WHERE s.theater = c.theater
+      AND NOT EXISTS (SELECT 1 FROM T WHERE T.title = s.mtitle));
+
+-- Tutti
+SELECT c.theater FROM C c
+WHERE NOT EXISTS (
+    SELECT 1 FROM T WHERE NOT EXISTS (
+        SELECT 1 FROM Schedule s
+        WHERE s.theater = c.theater AND s.mtitle = T.title));
+\end{lstlisting}
+
+\subsection{Vincoli di integrità}
+\noindent La logica del primo ordine permette anche di esprimere condizioni che l'intera base di dati deve soddisfare. Ad esempio, per dire che $A$ è \textbf{chiave} di $R(A,B,C)$ imponiamo che due tuple che coincidono su $A$ coincidano anche su $B$ e su $C$:
+\[
+\forall x\forall y_1\forall y_2\forall z_1\forall z_2\,
+((R(x,y_1,z_1)\wedge R(x,y_2,z_2))\to(y_1=y_2\wedge z_1=z_2))
+\]
+\noindent Se $E$ in $Q(D,E)$ è una \textbf{chiave esterna} che riferisce $A$ in $R$, per ogni seconda componente di una tupla di $Q$ deve esistere una tupla di $R$ con quel valore come prima componente:
+\[
+\forall x\forall y\,(Q(x,y)\to\exists w\exists z\,R(y,w,z))
+\]
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Uno schema relazionale $S=\langle\Sigma,\Gamma\rangle$ comprende un alfabeto relazionale $\Sigma$ e un insieme $\Gamma$ di vincoli di integrità, espressi come formule chiuse. Una base di dati $D$ che interpreta i simboli di $\Sigma$ è \textbf{legale per $S$} se $D\models\Gamma$, cioè se è un modello di tutti i vincoli dello schema
+\end{definition}}}\smallskip
+
+\subsection{Complessità della valutazione}
+\noindent Per misurare il costo di stabilire se $D\models\varphi$ per una query booleana $\varphi$, la classificazione di Vardi distingue tre problemi secondo ciò che consideriamo parte dell'input.
+\begin{center}
+\begin{tabular}{|l|l|l|}
+\hline
+Nozione & Input & Complessità per il calcolo relazionale \\
+\hline
+Complessità combinata & $D$ e $\varphi$ & \textbf{PSPACE-completa} \\
+Complessità nei dati & $D$, con $\varphi$ fissata & In \textbf{LOGSPACE} \\
+Complessità nella query & $\varphi$, con $D$ fissata & \textbf{PSPACE-completa} \\
+\hline
+\end{tabular}
+\end{center}
+\noindent La complessità nei dati è quindi anche in \textbf{PTIME}. Fissata la formula, durante la valutazione basta tenere in memoria un numero costante di riferimenti ai valori assegnati alle variabili. Ogni riferimento occupa spazio logaritmico rispetto alla dimensione della base di dati.
+
+\subsection{Query congiuntive}
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Una \textbf{query congiuntiva} è un'espressione della forma:
+\[
+\{(x_1,\ldots,x_k)\mid\exists z_1\cdots\exists z_m\,\chi(x_1,\ldots,x_k,z_1,\ldots,z_m)\}
+\]
+Il \textbf{corpo} $\chi$ è una congiunzione di atomi relazionali. I quantificatori sono tutti esistenziali e compaiono all'inizio. Nella notazione abbreviata, elenchiamo gli atomi separati da virgole e quantifichiamo implicitamente le variabili assenti dalla tupla di risposta
+\end{definition}}}\smallskip
+
+\noindent In algebra relazionale corrispondono a prodotti cartesiani, selezioni con uguaglianze e proiezioni. In SQL corrispondono al frammento di \texttt{SELECT DISTINCT} \texttt{FROM} \texttt{WHERE} in cui le condizioni sono congiunzioni di uguaglianze. Ad esempio, nella query sulla madre della madre compaiono due copie di $Madre$ e la variabile ripetuta $z$ impone l'uguaglianza tra la seconda colonna della prima copia e la prima colonna della seconda.
+
+\subsection{Omomorfismi e base di dati canonica}
+\noindent Una base di dati si può scrivere come un insieme di fatti, cioè atomi privi di variabili. Una funzione tra domini attivi è utile per confrontare due basi di dati quando conserva i fatti della prima.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Date due basi di dati $D$ e $F$ sullo stesso schema, un \textbf{omomorfismo} $h\colon D\to F$ è una funzione $h\colon\operatorname{adom}(D)\to\operatorname{adom}(F)$ tale che per ogni predicato relazionale $P$:
+\[
+(a_1,\ldots,a_n)\in P^D\quad\Longrightarrow\quad(h(a_1),\ldots,h(a_n))\in P^F
+\]
+Valori distinti del dominio di partenza possono avere la stessa immagine
+\end{definition}}}\smallskip
+
+\noindent Ad esempio, per $D_1=\{P_1(a,b),P_2(b,c,d),P_2(c,a,b)\}$ e $D_2=\{P_1(n,m),P_1(n,n),P_2(m,m,r),P_2(m,n,m)\}$, la funzione $h(a)=n$, $h(b)=h(c)=m$, $h(d)=r$ manda i tre fatti di $D_1$ rispettivamente in $P_1(n,m)$, $P_2(m,m,r)$ e $P_2(m,n,m)$. Nell'altra direzione, il fatto $P_1(n,n)$ richiederebbe una tupla di $P_1^{D_1}$ con le due componenti uguali, che è assente. Stabilire se un omomorfismo esiste è il \textbf{problema dell'omomorfismo}. La soddisfacibilità proposizionale e la colorabilità dei grafi ne sono casi particolari: in entrambi i casi cerchiamo un assegnamento che rispetti un insieme di vincoli.
+
+\noindent Per una query congiuntiva $Q$ senza costanti, la \textbf{base di dati canonica} $D_Q$ si ottiene trattando ogni variabile del corpo come un valore distinto e ogni atomo come un fatto. Ad esempio, per il corpo $E(x,y)\wedge E(y,z)\wedge E(z,w)$ otteniamo $D_Q=\{E(x,y),E(y,z),E(z,w)\}$. Viceversa, sostituendo ogni valore di una base di dati $D$ con una variabile e quantificando tutte le variabili esistenzialmente si ottiene la sua \textbf{query congiuntiva canonica} $Q_D$. Ad esempio, i fatti $\{E(a,b),E(b,c),E(c,a)\}$ danno la query booleana con formula $\exists x\exists y\exists z\,(E(x,y)\wedge E(y,z)\wedge E(z,x))$
+
+\noindent Un assegnamento che rende vero il corpo di $Q$ in $D$ è proprio un omomorfismo $D_Q\to D$. Per una query booleana vale quindi:
+\[
+D\models Q\quad\Longleftrightarrow\quad\text{esiste un omomorfismo }D_Q\to D
+\]
+\noindent Per una query aperta, la tupla di risposta impone inoltre le immagini delle variabili libere, nell'ordine in cui compaiono nella testa della query. Se ammettiamo costanti nel corpo, le includiamo nella base canonica separatamente dalle variabili e richiediamo che l'omomorfismo le preservi.
+
+\subsection{Valutazione delle query congiuntive}
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{theorem}
+Decidere se una query congiuntiva booleana è vera su una base di dati è un problema \textbf{NP-completo} in complessità combinata
+\end{theorem}}}\smallskip
+
+\noindent Per l'appartenenza a \textbf{NP} indoviniamo un'immagine in $\operatorname{adom}(D)$ per ogni variabile e verifichiamo in tempo polinomiale che ciascun atomo del corpo diventi un fatto di $D$. Per la \textbf{NP-durezza} riduciamo il problema della 3-colorabilità. Fissiamo come base di dati il grafo completo $K_3$ con nodi $r,g,b$: $E^{K_3}$ contiene tutte le coppie ordinate di colori distinti. Da un grafo $G$ costruiamo in tempo polinomiale la query booleana $Q_G$ con una variabile per ogni vertice non isolato e un atomo $E(x_u,x_v)$ per ogni arco $\{u,v\}$, scegliendo un ordine per i due estremi. I vertici isolati possono essere colorati liberamente. Un omomorfismo verso $K_3$ assegna ai vertici adiacenti colori diversi, perciò:
+\[
+G\text{ è 3-colorabile}\quad\Longleftrightarrow\quad K_3\models Q_G
+\]
+
+\subsection{Contenimento tra query}
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Date due query della stessa arità sullo stesso schema, diciamo che $Q_1$ è \textbf{contenuta} in $Q_2$, e scriviamo $Q_1\subseteq Q_2$, quando $Q_1(D)\subseteq Q_2(D)$ per ogni base di dati $D$. Il \textbf{problema del contenimento} chiede di decidere se questa inclusione vale, date $Q_1$ e $Q_2$
+\end{definition}}}\smallskip
+
+\noindent Se $\varphi_1(\vec{x})$ e $\varphi_2(\vec{x})$ sono le formule delle due query, il contenimento corrisponde alla validità dell'implicazione su tutte le basi di dati finite con la semantica adottata:
+\[
+\models_{\mathrm{fin}}\forall\vec{x}\,(\varphi_1(\vec{x})\to\varphi_2(\vec{x}))
+\]
+\noindent Per le query congiuntive basta usare la base canonica di $Q_1$. Infatti, la tupla delle variabili libere di $Q_1$ è una risposta a $Q_1$ in $D_{Q_1}$ per l'assegnamento identità. Se vale il contenimento, la stessa tupla è quindi anche una risposta a $Q_2$, da cui si ottiene un omomorfismo $D_{Q_2}\to D_{Q_1}$ che allinea le variabili libere posizione per posizione. Viceversa, per ogni risposta di $Q_1$ su una base $D$ esiste un omomorfismo $D_{Q_1}\to D$ che la produce. Componendolo con $D_{Q_2}\to D_{Q_1}$ si ottiene la stessa risposta per $Q_2$. La direzione dell'omomorfismo è quindi da $D_{Q_2}$ verso $D_{Q_1}$
+
+\noindent Ne segue che il contenimento tra query congiuntive è \textbf{NP-completo}. Per l'appartenenza a \textbf{NP} indoviniamo l'omomorfismo e verifichiamo i fatti e le posizioni della risposta. Per la \textbf{NP-durezza}, data una query congiuntiva booleana $Q$ e una base di dati $D$, chiediamo se $Q_D\subseteq Q$, dove $Q_D$ è la query canonica di $D$. Il criterio appena dimostrato fa coincidere la risposta con la valutazione di $Q$ su $D$. Per la riduzione è sufficiente il caso senza costanti.
+
+\subsection{Unioni di query congiuntive}
+\noindent Una \textbf{unione di query congiuntive} è una query $U=\{\vec{x}\mid\gamma_1(\vec{x})\vee\cdots\vee\gamma_m(\vec{x})\}$, dove ciascuna $\gamma_i$ è la formula di una query congiuntiva con la stessa tupla di variabili libere $\vec{x}$. Ogni disgiunto porta con sé i propri quantificatori esistenziali. Il risultato è l'unione dei risultati dei disgiunti.
+
+\noindent La valutazione booleana rimane \textbf{NP-completa} in complessità combinata: basta indovinare un disgiunto e un assegnamento che lo renda vero. La durezza segue perché una singola query congiuntiva è già un'unione con un solo disgiunto.
+
+\noindent Anche il contenimento tra due unioni $U$ e $V$ rimane \textbf{NP-completo}. Per ogni disgiunto $Q_i$ di $U$ cerchiamo un disgiunto $R_j$ di $V$ tale che $Q_i\subseteq R_j$. Il criterio è sufficiente perché ogni risposta di $U$ proviene da qualche $Q_i$. È anche necessario: sulla base canonica di $Q_i$, la tupla canonica deve comparire in almeno un $R_j$, e l'omomorfismo così ottenuto dimostra $Q_i\subseteq R_j$. Possiamo indovinare tutti gli indici $j$ e i relativi omomorfismi e verificarli in tempo polinomiale. Anche qui la durezza segue dal caso con un disgiunto per unione.
+
+\section{Basi di dati deduttive}
+\subsection{Chiusura transitiva e ricorsione}
+\noindent Supponiamo che $R$ rappresenti gli archi di un grafo orientato e che ci interessi sapere quali nodi sono raggiungibili seguendo uno o più archi. Il calcolo relazionale permette di esprimere l'esistenza di un cammino di una lunghezza fissata. Ad esempio, per un cammino di lunghezza due si usa $\exists z\,(R(x,z)\wedge R(z,y))$\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+La \textbf{chiusura transitiva} $R^*$ di una relazione binaria $R$ è la più piccola relazione, rispetto all'inclusione, che contiene $R$ ed è transitiva. La coppia $(a,b)$ appartiene a $R^*$ se esiste un cammino da $a$ a $b$ di lunghezza positiva. In particolare, $(a,a)$ compare quando esiste un cammino non vuoto che torna ad $a$
+\end{definition}}}\smallskip
+
+\noindent Su un grafo con $n$ nodi basta considerare le lunghezze da $1$ a $n$: si possono eliminare i cicli intermedi da un cammino e, se si parte e si arriva nello stesso nodo, basta un ciclo semplice che lo attraversi. Per una base di dati fissata si può dunque costruire una formula come disgiunzione delle formule per tutte queste lunghezze.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{theorem}
+Nessuna singola query del calcolo relazionale calcola la chiusura transitiva di $R$ su tutte le basi di dati finite. Per il teorema di Codd, lo stesso vale per l'algebra relazionale
+\end{theorem}}}\smallskip
+
+\noindent La distinzione è tra costruire una formula dopo aver fissato la dimensione dell'istanza e usare la stessa formula su istanze di qualunque dimensione. La \textbf{ricorsione} permette di trattare il secondo caso con un numero finito di regole.
+
+\subsection{La base di dati come teoria}
+\noindent In una \textbf{base di dati deduttiva}, le tuple della base $D$ diventano assiomi sotto forma di fatti. Un programma $P$ aggiunge regole che specificano quali altri fatti devono essere veri. Per rispondere a una query consideriamo le conseguenze logiche di $P\cup D$: un fatto può essere vero in un singolo modello, ma entra nella risposta soltanto se è vero in tutti i modelli.
+
+\noindent \textbf{Datalog} è un linguaggio per esprimere queste regole. L'insieme $\mathrm{CONST}$ delle costanti disponibili è infinito numerabile. I termini sono variabili o costanti e i simboli di funzione sono assenti. Nella sintassi del programma le variabili iniziano con una maiuscola e le costanti con una minuscola.
+
+\subsection{Clausole di Horn e programmi Datalog}
+\noindent Nelle clausole di Horn al primo ordine i letterali sono atomi, come $p(X,a)$, oppure negazioni di atomi. Le variabili della clausola sono quantificate universalmente in modo implicito. Una clausola è \textbf{positiva} se tutti i suoi letterali sono positivi, \textbf{unitaria} se contiene esattamente un letterale e \textbf{ground} se è priva di variabili.
+
+\noindent Un \textbf{fatto} è un atomo ground, come $padre(mario,aldo)$. Una \textbf{regola} ha un letterale positivo $H$, chiamato \textbf{testa}, e uno o più letterali negativi $\neg B_1,\ldots,\neg B_m$. Spostandoli nell'antecedente dell'implicazione si ottiene:
+\[
+\forall\vec{X}\,((B_1\wedge\cdots\wedge B_m)\to H)
+\]
+\noindent In Datalog si scrive \texttt{H :- B1, ..., Bm.}, dove gli atomi a destra formano il \textbf{corpo} e le virgole rappresentano la congiunzione. La \textbf{condizione di sicurezza} richiede che ogni variabile della testa compaia nel corpo. Il corpo può contenere altre variabili: in \texttt{person(X) :- father(X,Y).} basta che ci sia un valore di \texttt{Y} con cui il corpo risulta vero per derivare \texttt{person(X)}. Il punto finale è un terminatore sintattico. Ad esempio, \texttt{p(W) :- r(X,Y), s(Y,Z).} viola la sicurezza e \texttt{Y(X,a,b)} è illecito perché una variabile occupa il posto del predicato.
+
+\noindent Nella notazione delle clausole, un \textbf{goal} come \texttt{?- padre(mario,X).} è scritto con il solo letterale negativo $\neg padre(mario,X)$. In una query Datalog si indica invece direttamente il predicato di cui si vogliono ottenere le tuple.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Sia $S$ uno schema relazionale. I predicati \textbf{estensionali} (\textbf{EDB}, o $\mathrm{EPred}$) sono quelli dello schema: compaiono nei fatti della base di dati e possono comparire nei corpi delle regole. I predicati \textbf{intensionali} (\textbf{IDB}, o $\mathrm{IPred}$) sono definiti dalle regole: ciascuno compare in almeno una testa e può comparire anche nei corpi. Un \textbf{programma Datalog} su $S$ è un insieme finito di regole sicure le cui teste sono tutte intensionali
+\end{definition}}}\smallskip
+
+\noindent I predicati intensionali si possono vedere come viste definite sul database. Una definizione è \textbf{ricorsiva} se un predicato dipende da se stesso, direttamente attraverso una regola oppure indirettamente attraverso più regole. Ad esempio, \texttt{q(X) :- r(X,Y), q(Y).} contiene una dipendenza diretta da \texttt{q}. Anche una testa senza argomenti, come \texttt{q()}, è ammessa e può dare il risultato di una query booleana.
+
+\subsection{Modelli e risposte alle query}
+\noindent Nella semantica delle slide, un'interpretazione ha dominio $\mathrm{CONST}$, interpreta ogni costante come se stessa e assegna a ciascun predicato una relazione finita della sua arità. La rappresentiamo con l'insieme $I$ dei fatti veri. È un \textbf{modello} di $P\cup D$ se contiene tutti i fatti di $D$ e, per ogni assegnamento delle variabili di ogni regola, contiene la testa ogni volta che contiene tutti gli atomi del corpo. La condizione $D\subseteq I$ permette a un modello di contenere fatti estensionali ulteriori.
+
+\noindent Nell'esempio delle slide, $D=\{father(aldo,gioia),mother(gioia,laura)\}$ e il programma $P$ contiene le regole:
+\begin{lstlisting}[basicstyle=\ttfamily\small]
+person(X) :- father(X,Y).
+person(X) :- mother(X,Y).
+person(X) :- lives(X,Y).
+parent(X,Y) :- father(X,Y).
+parent(X,Y) :- mother(X,Y).
+student(X) :- person(X), enrolled(X,Y), university(Y).
+\end{lstlisting}
+\noindent Dai fatti di $D$ otteniamo il modello $I_1$ seguente. Aggiungendo un fatto su $lives$ e la conseguenza che esso impone, otteniamo anche un secondo modello $I_2$:
+\[
+\begin{aligned}
+I_1 &= D\cup\{person(aldo),person(gioia),parent(aldo,gioia),parent(gioia,laura)\}\\
+I_2 &= I_1\cup\{lives(laura,roma),person(laura)\}
+\end{aligned}
+\]
+\noindent Prendere soltanto $D\cup\{person(aldo)\}$ viola le regole. Ad esempio, il fatto $mother(gioia,laura)$ richiede anche la testa $person(gioia)$\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Una \textbf{query Datalog} è una coppia $Q=\langle P,g\rangle$, dove $P$ è un programma e $g$ è un predicato intensionale di $P$, detto \textbf{predicato goal}. Se $g$ ha arità $n$, la risposta su una base di dati $D$ è:
+\[
+Q(D)=\{(a_1,\ldots,a_n)\in\mathrm{CONST}^{n}\mid P\cup D\models g(a_1,\ldots,a_n)\}
+\]
+\end{definition}}}\smallskip
+
+\noindent Nell'esempio, la query $\langle P,person\rangle$ restituisce $\{(aldo),(gioia)\}$. Entrambi i fatti seguono dalle regole e dai dati. Il fatto $person(laura)$ è vero in $I_2$, ma $I_1$ mostra che non è una conseguenza logica.
+
+\subsection{Il modello minimo}
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{theorem}
+L'intersezione di tutti i modelli di $P\cup D$ è un modello. Si chiama \textbf{modello minimo} e si denota con $MM(P,D)$. È contenuto in ogni altro modello di $P\cup D$
+\end{theorem}}}\smallskip
+
+\noindent Infatti, ogni modello contiene $D$, quindi anche l'intersezione lo contiene. Se tutti gli atomi di un corpo istanziato appartengono all'intersezione, allora sono veri in ogni modello. Ogni modello contiene di conseguenza anche la testa istanziata, che appartiene quindi all'intersezione. Le risposte alla query sono esattamente le tuple per cui $g(a_1,\ldots,a_n)\in MM(P,D)$. Nell'esempio, $I_1$ è il modello minimo perché tutti i suoi fatti sono imposti dai dati e dalle regole.
+
+\subsection{Grounding e operatore di conseguenza immediata}
+\noindent Sia $\gamma$ l'insieme finito delle costanti che compaiono in $P$ o in $D$. Una \textbf{istanza ground} di una regola $r$ si ottiene con una sostituzione $\mu$ che associa a ogni variabile di $r$ una costante di $\gamma$. Tutte le occorrenze della stessa variabile ricevono lo stesso valore. Il \textbf{grounding} $\operatorname{ground}(P,D)$ è l'unione degli insiemi di istanze ground di tutte le regole di $P$.
+
+\noindent È sufficiente usare $\gamma$ anche se il dominio delle interpretazioni è infinito. Partendo da $D$, una regola può produrre costanti scritte nella testa oppure valori delle sue variabili. Per la sicurezza, questi ultimi compaiono già nei fatti che rendono vero il corpo. Inoltre, ogni istanza con una variabile associata a una costante esterna a $\gamma$ ha un atomo di corpo che contiene quella costante e quindi non si attiva in un insieme di fatti costruito su $\gamma$.
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{definition}
+Sia $P'=\operatorname{ground}(P,D)$. L'\textbf{operatore di conseguenza immediata} conserva i fatti di base e raccoglie le teste delle regole ground il cui corpo è vero in $I$:
+\[
+T_{P',D}(I)=D\cup\{H\mid (H\leftarrow B_1,\ldots,B_m)\in P',\ \{B_1,\ldots,B_m\}\subseteq I\}
+\]
+Un \textbf{punto fisso} dell'operatore è un insieme di fatti $I$ tale che $T_{P',D}(I)=I$
+\end{definition}}}\smallskip
+
+\noindent L'unione con $D$ nella definizione è necessaria: le teste sono intensionali, mentre i dati di partenza sono estensionali. L'operatore è \textbf{monotono}: se $I\subseteq J$, ogni corpo vero in $I$ è vero anche in $J$ e quindi $T_{P',D}(I)\subseteq T_{P',D}(J)$
+
+\subsection{Valutazione ingenua e complessità}
+\noindent L'\textbf{algoritmo di valutazione ingenua} (\textit{naive evaluation}) calcola il grounding, parte da $I_0=D$ e applica ripetutamente $I_{k+1}=T_{P',D}(I_k)$ finché due iterazioni consecutive coincidono. Poiché $I_0\subseteq I_1$, dalla monotonia segue che la sequenza è crescente. Ogni passo che cambia il risultato aggiunge almeno un fatto su $\gamma$ e gli atomi possibili sono finiti. L'algoritmo quindi termina.
+
+\noindent Per induzione, ogni $I_k$ è contenuto in tutti i modelli di $P\cup D$: la base è $D$ e ogni testa aggiunta è imposta da una regola il cui corpo è già vero in tutti i modelli. Al punto fisso tutte le regole applicabili sono soddisfatte, comprese quelle del programma originale grazie alla restrizione del grounding. Il punto fisso raggiunto è quindi $MM(P,D)$ e, essendo contenuto in ogni altro punto fisso, è il \textbf{minimo punto fisso}. Per rispondere alla query basta leggere l'estensione del predicato goal in questo insieme.
+
+\noindent La \textbf{complessità nei dati} della valutazione di Datalog è in \textbf{PTIME}. Con $P$ fissato, una regola con $v$ variabili ha al più $|\gamma|^v$ istanze e $v$ è costante. Anche il numero di atomi ground possibili è polinomiale, perché le arità sono fissate. In \textbf{complessità combinata}, anche il programma fa parte dell'input: il numero di variabili per regola e le arità possono crescere, per cui il grounding e la valutazione possono richiedere tempo esponenziale. Il problema decisionale di stabilire se una tupla data appartiene alla risposta è \textbf{EXPTIME-completo} in complessità combinata.
+
+\subsection{Esercizio svolto sulla chiusura transitiva}
+\noindent Usiamo il predicato estensionale \texttt{r/2} per rappresentare $R$ e il predicato intensionale \texttt{ct/2} per le coppie raggiungibili:
+\begin{lstlisting}[basicstyle=\ttfamily\small]
+ct(X,Y) :- r(X,Y).
+ct(X,Y) :- r(X,Z), ct(Z,Y).
+\end{lstlisting}
+\noindent La prima regola riconosce i cammini di lunghezza uno. La seconda aggiunge un arco all'inizio di un cammino già riconosciuto. Ad esempio, per $D=\{r(a,b),r(b,c),r(c,d)\}$ otteniamo:
+\begin{center}
+\begin{tabular}{|c|l|}
+\hline
+Iterazione & Nuovi fatti intensionali \\
+\hline
+$1$ & $ct(a,b),\ ct(b,c),\ ct(c,d)$ \\
+$2$ & $ct(a,c),\ ct(b,d)$ \\
+$3$ & $ct(a,d)$ \\
+$4$ & Nessun nuovo fatto \\
+\hline
+\end{tabular}
+\end{center}
+\noindent Ogni fatto derivato corrisponde a un cammino effettivo, perché nasce da un arco oppure dalla concatenazione di un arco con un cammino. Viceversa, per induzione sulla lunghezza, ogni cammino di lunghezza $k$ viene riconosciuto entro l'iterazione $k$. Se $P_t$ è il programma delle due regole, la query $\langle P_t,ct\rangle$ restituisce quindi $R^*$ su ogni base di dati.
+
+\subsection{Espressività, contenimento ed equivalenza}
+\noindent Datalog positivo esprime ogni query dell'\textbf{algebra relazionale senza differenza}. I join e le proiezioni si traducono con corpi congiuntivi e le unioni con più regole per la stessa testa. La chiusura transitiva mostra che l'inclusione è stretta.
+
+\noindent Con la differenza, algebra e calcolo relazionale sono invece \textbf{incomparabili} con Datalog positivo. Ogni query Datalog è monotona rispetto ai dati: se $D\subseteq D'$, le conseguenze ottenute da $P\cup D$ restano conseguenze di $P\cup D'$. La differenza $R\setminus S$ può perdere una tupla quando la aggiungiamo a $S$, e quindi è inesprimibile in Datalog positivo. Nell'altra direzione, la chiusura transitiva è inesprimibile nel calcolo e nell'algebra relazionale.
+
+\noindent Per due query Datalog della stessa arità, il contenimento conserva la definizione già vista. L'equivalenza si ha quando valgono entrambe le inclusioni.\smallskip
+
+\noindent\colorbox{SALZO}{\parbox{\dimexpr\linewidth-2\fboxsep}{\begin{theorem}
+Il contenimento e l'equivalenza tra query Datalog sono \textbf{indecidibili}, anche nella restrizione a query con un solo predicato intensionale binario
+\end{theorem}}}\smallskip
+
+\noindent L'idea della riduzione suggerita nelle slide è collegare l'equivalenza tra query a quella tra grammatiche libere dal contesto. Una produzione come $A\to BC$ diventa una regola che deriva $A(x,y)$ quando esiste una posizione intermedia $z$ con cui valgono $B(x,z)$ e $C(z,y)$. Le regole ricorsive simulano le derivazioni della grammatica. L'indecidibilità dell'equivalenza implica quella del contenimento, perché un decisore per il contenimento permetterebbe di verificare le due inclusioni.
+
