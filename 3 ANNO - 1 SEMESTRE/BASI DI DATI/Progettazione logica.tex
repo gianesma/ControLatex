@@ -6367,3 +6367,825 @@ memorizzati negli attributi NumTel e
 DataMatrimonio delle tabelle ristrutturate,
 ma vengono ricostruiti soltanto quando
 si accede alla vista.
+
+\subsection{Operazioni di accorpamento}
+
+L'accorpamento è un'operazione di ristrutturazione dello schema 
+logico che consiste nell'unire più relazioni o attributi, 
+senza perdere le informazioni dello schema originario. 
+Si applica principalmente per:
+\begin{itemize}
+    \item facilitare l'accesso ai dati, evitando operazioni di join;
+    \item eliminare relazioni inutili;
+    \item eliminare attributi inutili.
+\end{itemize}
+
+\subsubsection{Accorpamento per facilitare l'accesso: caso 1}
+Due relazioni sono dette \textbf{fortemente accoppiate} quando 
+esistono due foreign key reciproche tra le rispettive chiavi.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{../images/accorpamento1.png}
+\end{figure}
+\noindent
+Consideriamo:
+\[
+R_1(\underline{K_1},\alpha), \qquad
+R_2(\underline{K_2},\beta)
+\]
+con i vincoli:
+\[
+R_1[K_1]\subseteq R_2[K_2]
+\]
+\[
+R_2[K_2]\subseteq R_1[K_1]
+\]
+Dalle due inclusioni segue che:
+\[
+R_1[K_1]=R_2[K_2]
+\]
+Questo significa che a ogni tupla di $R_1$ corrisponde 
+esattamente una tupla di $R_2$ e viceversa. 
+Possiamo quindi accorpare le due relazioni ottenendo:
+\[
+R(\underline{K},\alpha,\beta)
+\]
+L'accorpamento conviene quando le due relazioni vengono 
+consultate frequentemente insieme, poiché permette di 
+evitare il join sulla condizione $K_1=K_2$.
+Le relazioni originarie possono essere ricostruite mediante 
+le proiezioni:
+\[
+R_1=\pi_{K,\alpha}(R), \qquad
+R_2=\pi_{K,\beta}(R)
+\]
+rinominando opportunamente le chiavi.
+Tutti i vincoli che coinvolgevano $R_1$ e $R_2$ devono 
+essere riformulati sulla nuova relazione $R$.
+Se $\beta$ non è presente, l'accorpamento permette di 
+eliminare la relazione $R_2$, che può essere ricostruita 
+mediante la proiezione di $R$ su $K$.\medskip\\
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio 1.  }}Persona e Residenza
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{../images/accorpamento1_es1.png}
+\end{figure}
+\noindent
+Consideriamo lo schema:
+\[
+\begin{aligned}
+&Persona(\underline{CFis},Et\grave{a})\\
+&Residenza(\underline{Persona},Citt\grave{a})\\
+&Citt\grave{a}(\underline{Cod},Regione)
+\end{aligned}
+\]
+Poiché ogni persona risiede esattamente in una città, 
+Persona e Residenza sono fortemente accoppiate:
+\[
+Persona[CFis]\subseteq Residenza[Persona]
+\]
+\[
+Residenza[Persona]\subseteq Persona[CFis]
+\]
+Applicando l'accorpamento otteniamo:
+\[
+\begin{aligned}
+&Persona(\underline{CFis},Et\grave{a},Citt\grave{a})\\
+&Citt\grave{a}(\underline{Cod},Regione)
+\end{aligned}
+\]
+con i vincoli:
+\[
+Persona[Citt\grave{a}]\subseteq Citt\grave{a}[Cod]
+\]
+\[
+Citt\grave{a}[Cod]\subseteq Persona[Citt\grave{a}]
+\]
+Il secondo vincolo deriva dalla cardinalità minima pari a 1 
+sul lato Città, che impone che ogni città abbia almeno 
+una persona residente.\\
+In questo modo, per conoscere la città di residenza di una 
+persona, non è più necessario effettuare il join tra Persona 
+e Residenza.\medskip\\
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio 2. }}Rettore e Università
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{../images/accorpamento1_es2.png}
+\end{figure}
+Consideriamo:
+\[
+\begin{aligned}
+&Rettore(\underline{Cognome},Et\grave{a})\\
+& \qquad \text{foreign key: } Rettore[Cognome]\subseteq Di[Rettore]\\
+&Di(Rettore,\underline{Universit\grave{a}})\\
+& \qquad \text{foreign key: } Di[Rettore]\subseteq Rettore[Cognome]\\
+& \qquad \text{foreign key: } Di[Universit\grave{a}]\subseteq Universit\grave{a}[Nome]\\
+& \qquad \text{chiave: } Rettore\\
+&Universit\grave{a}(\underline{Nome},Citt\grave{a})
+\end{aligned}
+\]
+Poiché la relazione Di ha cardinalità $(1,1)$ su entrambi 
+i lati, ogni rettore dirige esattamente un'università 
+e ogni università possiede esattamente un rettore.
+Accorpando Università e Di otteniamo:
+\[
+\begin{aligned}
+&Rettore(\underline{Cognome},Et\grave{a})\\
+& \qquad \text{foreign key: } Rettore[Cognome]\subseteq Universit\grave{a}[Rettore]\\
+&Universit\grave{a}(\underline{Nome},Citt\grave{a},Rettore)\\
+& \qquad \text{foreign key: } Universit\grave{a}[Rettore]\subseteq Rettore[Cognome]\\
+& \qquad \text{chiave: }Rettore
+\end{aligned}
+\]
+L'attributo Rettore è una chiave alternativa di Università.
+Poiché anche queste due relazioni sono fortemente 
+accoppiate, possiamo effettuare un ulteriore accorpamento:
+\[
+\begin{aligned}
+Universit\grave{a}Rettore(&\underline{NomeUniversit\grave{a}},
+Citt\grave{a}Universit\grave{a},\\
+&CognomeRettore,Et\grave{a}Rettore)
+\end{aligned}
+\]
+CognomeRettore rimane una chiave alternativa.
+In questo modo tutte le informazioni relative all'università 
+e al suo rettore sono contenute in un'unica relazione.
+
+\subsubsection{Accorpamento per facilitare l'accesso: caso 2}
+Due relazioni sono dette \textbf{debolmente accoppiate} 
+quando esiste una sola foreign key tra le rispettive chiavi.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{../images/accorpamento2.png}
+\end{figure}
+\noindent
+Consideriamo:
+\[
+R_1(\underline{K_1},\alpha), \qquad
+R_2(\underline{K_2},\beta)
+\]
+con il vincolo:
+\[
+R_2[K_2]\subseteq R_1[K_1]
+\]
+Ogni tupla di $R_2$ ha una corrispondente tupla in $R_1$, 
+ma non necessariamente il contrario.\\
+Accorpiamo $R_2$ a $R_1$ ottenendo:
+\[
+R(\underline{K},\alpha,F,\beta^*)
+\]
+dove $F$ è un attributo booleano, chiamato \textbf{flag}, 
+che indica se una tupla apparteneva anche a $R_2$:
+\begin{itemize}
+    \item $F=true$: la tupla apparteneva anche a $R_2$;
+    \item $F=false$: la tupla apparteneva soltanto a $R_1$.
+\end{itemize}
+L'asterisco indica che l'attributo può assumere valori NULL.
+Deve essere rispettato il vincolo di tupla:
+\[
+F=false \implies \beta \text{ IS NULL}
+\]
+Se $\beta$ era obbligatorio in $R_2$, deve inoltre valere:
+\[
+F=true \implies \beta \text{ IS NOT NULL}
+\]
+Le relazioni originarie possono essere ricostruite mediante:
+\[
+R_1=\pi_{K,\alpha}(R)
+\]
+\[
+R_2=\pi_{K,\beta}(\sigma_{F=true}(R))
+\]
+Se $\beta$ è obbligatorio in $R_2$, il flag è ridondante, 
+poiché è sufficiente verificare se $\beta$ è NULL oppure no:
+\[
+F=true \iff \beta \text{ IS NOT NULL}
+\]
+Se invece $\beta$ è opzionale, il flag è necessario per 
+distinguere una tupla appartenente a $R_2$ con valore NULL 
+da una tupla che non appartiene a $R_2$.
+Se $\beta$ non è presente, il flag è comunque sufficiente 
+per ricostruire la relazione $R_2$.\medskip\\
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio 1: }}media dei voti obbligatoria
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{../images/accorpamento2_es1.png}
+\end{figure}
+\noindent
+Consideriamo:
+\[
+\begin{aligned}
+&Persona(\underline{Codice},DataN)\\
+&Studente(\underline{Codice},mediavoti)\\
+& \qquad \text{foreign key: }Studente[Codice] \subseteq Persona[Codice]\\
+& \qquad \text{foreign key: }Studente[Codice] \subseteq Iscrizione[Studente]\\
+&Iscrizione(\underline{Studente},CorsoLaurea)\\
+& \qquad \text{foreign key: }Iscrizione[Studente] \subseteq Studente[Codice]\\
+& \qquad \text{foreign key: }Iscrizione[CorsoLaurea] \subseteq CorsoLaurea[CodiceCDL]\\
+&CorsoLaurea(\underline{CodiceCDL})
+\end{aligned}
+\]
+Accorpando Studente a Persona otteniamo:
+\[
+\begin{aligned}
+& Persona(\underline{Codice},DataN,mediavoti^*)\\
+& \qquad \text{inclusione: }SEL_{mediavoti\text{ }is\text{ }not\text{ }null}Persona[Codice]\subseteq Iscrizione[Studente] \\
+& Iscrizione(\underline{Studente}, CorsoLaurea)\\
+& \qquad \text{inclusione: }Iscrizione[Studente] \subseteq SEL_{mediavoti\text{ }is\text{ }not\text{ }null}Persona[Codice]\\
+& \qquad \text{foregin key: }Iscrizione[CorsoLaurea] \subseteq CorsoLaurea[CodiceCDL]\\
+& CorsoLaurea(\underline{CodiceCDL})\\
+\end{aligned}
+\]
+Non è necessario introdurre il flag, perché mediavoti 
+è obbligatorio per gli studenti.
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Codice} & \textbf{DataN} & \textbf{mediavoti}\\
+\hline
+P1 & 10/03/2002 & 28\\
+P2 & 15/07/1980 & NULL\\
+P3 & 21/09/2003 & 26\\
+\hline
+\end{tabular}
+\end{center}
+P1 e P3 sono studenti, mentre P2 non è uno studente.
+In questo modo garantiamo che ogni studente sia iscritto 
+a un corso di laurea e che soltanto gli studenti possano 
+comparire nella relazione Iscrizione.\medskip\\
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio 2. }}media dei voti opzionale
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{../images/accorpamento2_es2.png}
+\end{figure}
+\noindent
+Se mediavoti è opzionale anche nella relazione Studente, 
+non possiamo utilizzare il valore NULL per distinguere 
+gli studenti dalle altre persone.\\
+Introduciamo quindi il flag
+\[
+\begin{aligned}
+& Persona(\underline{Codice},DataN,flag,mediavoti^*)\\
+& \qquad \text{vincolo di tupla: se flag=false allora mediavoti }IS\text{ }NULL\\
+& \qquad \text{inclusione: }SEL_{flag=true}Persona[Codice]\subseteq Iscrizione[Studente]\\
+& Iscrizione(\underline{Studente}, CorsoLaurea)\\
+& \qquad \text{inclusione: }Iscrizione[Studente] \subseteq SEL_{flag=true}Persona[Codice]\\
+& \qquad \text{foreign key: }Iscrizione[CorsoLaurea] \subseteq CorsoLaurea[CodiceCDL]\\
+& CorsoLaurea(\underline{CodiceCDL})
+\end{aligned}
+\]
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Codice} & \textbf{flag} & \textbf{mediavoti}\\
+\hline
+P1 & true & 28\\
+P2 & false & NULL\\
+P3 & true & NULL\\
+\hline
+\end{tabular}
+\end{center}
+P1 è uno studente con media, P2 non è uno studente, 
+mentre P3 è uno studente senza media.
+Il vincolo di tupla è:
+\[
+flag=false \implies mediavoti\text{ IS NULL}
+\]
+Il flag indica quindi l'appartenenza alla relazione 
+Studente, indipendentemente dalla presenza della media.
+
+\subsubsection{Accorpamento per facilitare l'accesso: caso 3}
+Il caso 3 rappresenta una generalizzazione del caso 2, 
+in cui più relazioni sono debolmente accoppiate a una 
+stessa relazione principale.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{../images/accorpamento3.png}
+\end{figure}
+\noindent
+Consideriamo:
+\[
+\begin{aligned}
+&R(\underline{K},\alpha)\\
+&R_1(\underline{K_1},\beta_1)\\
+&R_2(\underline{K_2},\beta_2)\\
+&\vdots\\
+&R_n(\underline{K_n},\beta_n)
+\end{aligned}
+\]
+con i vincoli:
+\[
+\forall i\in\{1,\ldots,n\}, \quad
+R_i[K_i]\subseteq R[K]
+\]
+Accorpando tutte le relazioni $R_i$ a $R$ otteniamo:
+\[
+Q(\underline{K},\alpha,T,\beta_1^*,\ldots,\beta_n^*)
+\]
+L'attributo $T$, chiamato \textbf{Tipo}, indica a quali 
+relazioni apparteneva ciascuna tupla.
+Può essere rappresentato mediante:
+\begin{itemize}
+    \item un vettore di $n$ attributi booleani;
+    \item un attributo enumerato con $2^n$ possibili valori.
+\end{itemize}
+\noindent
+Infatti, per ciascuna relazione $R_i$, una tupla può 
+appartenervi oppure no.
+Devono essere introdotti vincoli che garantiscano 
+la coerenza tra il valore di $T$ e gli attributi 
+$\beta_1,\ldots,\beta_n$.
+Se una tupla non appartiene a $R_i$, allora tutti gli 
+attributi $\beta_i$ devono essere NULL.
+Le relazioni originarie possono essere ricostruite 
+mediante opportune selezioni e proiezioni.
+La relazione principale può essere ricostruita mediante:
+\[
+R=\pi_{K,\alpha}(Q)
+\]
+Le altre relazioni vengono ricostruite selezionando 
+le tuple per le quali $T$ indica l'appartenenza alla 
+relazione interessata e proiettando sugli attributi 
+corrispondenti.
+Questo accorpamento può essere visto come l'operazione 
+inversa della decomposizione orizzontale.\medskip\\
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio. }} Persona, Studente e Lavoratore\\
+Supponiamo che una persona possa essere uno studente, 
+un lavoratore, entrambi oppure nessuno dei due.
+Consideriamo:
+\[
+\begin{aligned}
+&Persona(\underline{Codice},DataN)\\
+&Studente(\underline{Codice},mediavoti)\\
+&Lavoratore(\underline{Codice},stipendio)
+\end{aligned}
+\]
+Dopo l'accorpamento otteniamo:
+\[
+Persona(\underline{Codice},DataN,Tipo,
+mediavoti^*,stipendio^*)
+\]
+Poiché abbiamo due sottotipi, Tipo può assumere 
+$2^2=4$ valori differenti:
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Tipo} & \textbf{Studente} & \textbf{Lavoratore}\\
+\hline
+00 & No & No\\
+01 & No & Sì\\
+10 & Sì & No\\
+11 & Sì & Sì\\
+\hline
+\end{tabular}
+\end{center}
+Ad esempio, se Tipo vale 10, la persona è soltanto 
+uno studente e l'attributo stipendio deve essere NULL.
+Se invece Tipo vale 11, la persona è contemporaneamente 
+uno studente e un lavoratore.
+
+\subsubsection{Accorpamento per facilitare l'accesso: caso 3a}
+Il caso 3a è un caso particolare del caso 3, in cui 
+le relazioni $R_i$ sono \textbf{disgiunte a coppie}.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{../images/accorpamento3a.png}
+\end{figure}
+\noindent
+Oltre ai vincoli:
+\[
+\forall i\in\{1,\ldots,n\}, \quad
+R_i[K_i]\subseteq R[K]
+\]
+vale anche:
+\[
+\forall i,j\in\{1,\ldots,n\},\ i\neq j,\quad
+R_i[K_i]\cap R_j[K_j]=\emptyset
+\]
+Una tupla non può quindi appartenere contemporaneamente 
+a due relazioni differenti.
+Dopo l'accorpamento otteniamo:
+\[
+Q(\underline{K},\alpha,T,\beta_1^*,\ldots,\beta_n^*)
+\]
+Se ogni tupla appartiene esattamente a una delle 
+relazioni $R_i$, l'attributo Tipo può assumere 
+soltanto $n$ valori:
+\[
+T\in\{1,\ldots,n\}
+\]
+Per rappresentarlo sono sufficienti:
+\[
+\lceil\log_2 n\rceil \text{ bit}
+\]
+Se invece una tupla può non appartenere ad alcuna 
+relazione $R_i$, è necessario prevedere un valore 
+aggiuntivo, ad esempio $T=0$.
+In questo caso sono necessari:
+\[
+\lceil\log_2(n+1)\rceil \text{ bit}
+\]
+Le relazioni originarie possono essere ricostruite mediante:
+\[
+R=\pi_{K,\alpha}(Q)
+\]
+\[
+R_i=\pi_{K,\beta_i}(\sigma_{T=i}(Q))
+\]
+rinominando opportunamente le chiavi.\medskip\\
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio. }}Studente e Lavoratore disgiunti
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{../images/accorpamento3a_es1.png}
+\end{figure}
+\noindent
+Consideriamo:
+\[
+\begin{aligned}
+&Persona(\underline{Codice},DataN)\\
+&Studente(\underline{Codice},mediavoti^*)\\
+&Lavoratore(\underline{Codice},stipendio^*)
+\end{aligned}
+\]
+con le foreign key:
+\[
+Studente[Codice]\subseteq Persona[Codice]
+\]
+\[
+Lavoratore[Codice]\subseteq Persona[Codice]
+\]
+e il vincolo esterno:
+\[
+Studente[Codice]\cap Lavoratore[Codice]=\emptyset
+\]
+Accorpando Studente e Lavoratore a Persona otteniamo:
+\[
+Persona(\underline{Codice},DataN,Tipo,
+mediavoti^*,stipendio^*)
+\]
+Supponendo che la generalizzazione sia anche totale:
+\[
+Tipo\in\{\text{studente},\text{lavoratore}\}
+\]
+I vincoli di tupla sono:
+\[
+mediavoti\text{ IS NOT NULL}
+\implies Tipo=\text{studente}
+\]
+\[
+stipendio\text{ IS NOT NULL}
+\implies Tipo=\text{lavoratore}
+\]
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Codice} & \textbf{Tipo} &
+\textbf{mediavoti} & \textbf{stipendio}\\
+\hline
+P1 & studente & 28 & NULL\\
+P2 & lavoratore & NULL & 1800\\
+P3 & studente & NULL & NULL\\
+\hline
+\end{tabular}
+\end{center}
+Se la generalizzazione è soltanto disgiunta e non totale, 
+occorre prevedere anche il valore ``nessuno'' per Tipo.
+La differenza rispetto al caso 3 consiste nel fatto che 
+una persona non può essere contemporaneamente uno studente 
+e un lavoratore.
+
+\subsubsection{Accorpamento per facilitare l'accesso: caso 4}
+Due relazioni sono dette \textbf{lascamente accoppiate} 
+quando un attributo non chiave di una relazione è 
+una foreign key verso un'altra relazione.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{../images/accorpamento4.png}
+\end{figure}
+\noindent
+Consideriamo:
+\[
+R_1(\underline{K_1},A), \qquad
+R_2(\underline{K_2},\beta)
+\]
+con il vincolo:
+\[
+R_1[A]\subseteq R_2[K_2]
+\]
+A differenza dei casi precedenti, $A$ non è una chiave 
+di $R_1$. Di conseguenza, più tuple di $R_1$ possono 
+fare riferimento alla stessa tupla di $R_2$.
+L'accorpamento consiste nel copiare gli attributi 
+$\beta$ di $R_2$ all'interno di $R_1$, mantenendo 
+inizialmente anche la relazione $R_2$.
+Otteniamo:
+\[
+R_1(\underline{K_1},A,\beta)
+\]
+\[
+R_2(\underline{K_2},\beta)
+\]
+con il nuovo vincolo:
+\[
+R_1[A,\beta]\subseteq R_2[K_2,\beta]
+\]
+Questa operazione prende il nome di 
+\textbf{accorpamento per denormalizzazione}, poiché 
+introduce ridondanza e una dipendenza funzionale 
+tra attributi non chiave:
+\[
+A\rightarrow\beta
+\]
+Gli attributi $\beta$ dipendono infatti dall'attributo 
+non chiave $A$, che a sua volta dipende dalla chiave $K_1$:
+\[
+K_1\rightarrow A\rightarrow\beta
+\]
+Il vantaggio consiste nell'evitare il join tra $R_1$ 
+e $R_2$ sulla condizione $A=K_2$.
+Lo svantaggio consiste nella duplicazione delle 
+informazioni, che può causare problemi di aggiornamento 
+e inconsistenza dei dati.
+Per questo motivo si applica soprattutto quando 
+gli attributi $\beta$ vengono consultati frequentemente 
+ma modificati raramente.
+La relazione $R_1$ originaria può essere ricostruita 
+mediante:
+\[
+\pi_{K_1,A}(R_1)
+\]
+Se nello schema originario vale anche:
+\[
+R_2[K_2]\subseteq R_1[A]
+\]
+allora tutte le tuple di $R_2$ sono rappresentate nella 
+nuova relazione $R_1$. È quindi possibile eliminare $R_2$, 
+introducendo però il vincolo esterno di dipendenza 
+funzionale:
+\[
+A\rightarrow\beta
+\]
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio 1. }}Persona e Città
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{../images/accorpamento4_es1.png}
+\end{figure}
+\noindent
+Consideriamo:
+\[
+\begin{aligned}
+&Persona(\underline{CF},Et\grave{a})\\
+& \qquad \text{foreign key: }Persona[CF] \subseteq Risiede[Persona]\\
+&Risiede(\underline{Persona},Citt\grave{a})\\
+& \qquad \text{foreign key: }Risiede[Persona] \subseteq Persona[CF]\\
+& \qquad \text{foreign key: }Risiede[Citt\grave{a}] \subseteq Citt\grave{a}[Nome]\\
+&Citt\grave{a}(\underline{Nome},Regione)
+\end{aligned}
+\]
+Supponiamo che quando si accede a una persona si voglia 
+conoscere sempre la sua città di residenza e la 
+regione di tale città.
+Applicando prima l'accorpamento del caso 1 tra 
+Persona e Risiede otteniamo:
+\[
+\begin{aligned}
+&Persona(\underline{CF},Et\grave{a},Citt\grave{a})\\
+&Citt\grave{a}(\underline{Nome},Regione)
+\end{aligned}
+\]
+con il vincolo:
+\[
+Persona[Citt\grave{a}]\subseteq Citt\grave{a}[Nome]
+\]
+Successivamente applichiamo l'accorpamento per 
+denormalizzazione:
+\[
+\begin{aligned}
+&Persona(\underline{CF},Et\grave{a},Citt\grave{a},Regione)\\
+&Citt\grave{a}(\underline{Nome},Regione)
+\end{aligned}
+\]
+con il nuovo vincolo:
+\[
+Persona[Citt\grave{a},Regione]
+\subseteq Citt\grave{a}[Nome,Regione]
+\]
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{CF} & \textbf{Età} & \textbf{Città} & \textbf{Regione}\\
+\hline
+P1 & 22 & Roma & Lazio\\
+P2 & 25 & Roma & Lazio\\
+P3 & 30 & Milano & Lombardia\\
+\hline
+\end{tabular}
+\end{center}
+L'informazione relativa alla regione Lazio viene 
+memorizzata più volte. Tuttavia, possiamo conoscere 
+direttamente la regione di ogni persona senza 
+effettuare un join con Città.
+Se la regione associata a una città venisse modificata, 
+sarebbe necessario aggiornare tutte le tuple che 
+contengono quella città, oltre alla relazione Città.\medskip\\
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio 2. }}eliminazione della relazione Città
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{../images/accorpamento4_es2.png}
+\end{figure}
+\noindent
+Supponiamo ora che ogni città abbia almeno un residente, 
+ossia che la cardinalità sul lato Città sia $(1,n)$.
+In questo caso:
+\[
+\begin{aligned}
+&Persona(\underline{CF},Et\grave{a})\\
+& \qquad \text{foreign key: }Persona[CF] \subseteq Risiede[Persona]\\
+& \qquad \text{foreign key: }Risiede[Persona] \subseteq Persona[CF]\\
+&Risiede(\underline{Persona},Citt\grave{a})\\
+& \qquad \text{foreign key: }Risiede[Citt\grave{a}] \subseteq Citt\grave{a}[Nome]\\
+&Citt\grave{a}(\underline{Nome},Regione)\\
+& \qquad \text{foreign key: }Citt\grave{a}[Nome] \subseteq Risiede[Citt\grave{a}]\\
+\end{aligned}
+\]
+Dopo la denormalizzazione, tutte le informazioni 
+relative alle città sono presenti nella relazione Persona.
+Otteniamo infatti le due inclusioni:
+\[
+Persona[Citt\grave{a},Regione]
+\subseteq Citt\grave{a}[Nome,Regione]
+\]
+\[
+Citt\grave{a}[Nome,Regione]
+\subseteq Persona[Citt\grave{a},Regione]
+\]
+Possiamo quindi eliminare la relazione Città, ottenendo:
+\[
+Persona(\underline{CF},Et\grave{a},Citt\grave{a},Regione)
+\]
+È però necessario introdurre il vincolo esterno:
+\[
+Citt\grave{a}\rightarrow Regione
+\]
+Questo vincolo impone che non esistano due tuple 
+con la stessa città ma con regioni differenti:
+\[
+\begin{aligned}
+\forall t_1,t_2\in Persona,\quad
+&t_1[Citt\grave{a}]=t_2[Citt\grave{a}]\\
+&\implies t_1[Regione]=t_2[Regione]
+\end{aligned}
+\]
+La relazione Città può essere ricostruita mediante:
+\[
+Citt\grave{a}=\pi_{Citt\grave{a},Regione}(Persona)
+\]
+rinominando opportunamente l'attributo Città in Nome.
+Se invece esistessero città senza residenti, non 
+potremmo eliminare la relazione Città, poiché 
+perderemmo le informazioni relative a tali città.
+
+\subsubsection{Accorpamento per eliminare relazioni inutili}
+Una relazione può essere eliminata quando tutte le 
+informazioni che contiene sono già presenti in 
+un'altra relazione.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{../images/accorpamento_relazioni.png}
+\end{figure}
+\noindent
+Consideriamo:
+\[
+R_1(\underline{K_1},\alpha), \qquad
+R_2(\underline{B})
+\]
+con i vincoli:
+\[
+R_1[\alpha]\subseteq R_2[B]
+\]
+\[
+R_2[B]\subseteq R_1[\alpha]
+\]
+Dalle due inclusioni segue che:
+\[
+R_1[\alpha]=R_2[B]
+\]
+Poiché $R_2$ contiene soltanto l'attributo o l'insieme 
+di attributi $B$ e tutti i suoi valori sono già presenti 
+in $R_1$, la relazione $R_2$ risulta inutile dal punto 
+di vista informativo.
+Si noti che $B$ è una chiave di $R_2$, mentre $\alpha$ 
+può essere oppure no una chiave di $R_1$.
+Possiamo quindi eliminare $R_2$, mantenendo soltanto:
+\[
+R_1(\underline{K_1},\alpha)
+\]
+La relazione eliminata può essere ricostruita mediante:
+\[
+R_2=\pi_{\alpha}(R_1)
+\]
+rinominando opportunamente $\alpha$ in $B$.
+Tutti i vincoli che coinvolgevano $R_2$ devono essere 
+riformulati su $R_1$.
+Questa operazione conviene soprattutto quando è raro 
+che si voglia accedere ai valori di $B$ indipendentemente 
+dalle informazioni contenute in $R_1$.\medskip\\
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+Consideriamo:
+\[
+\begin{aligned}
+&Studente(\underline{Matricola},Corso)\\
+&CorsoLaurea(\underline{Codice})
+\end{aligned}
+\]
+Supponiamo che ogni studente sia iscritto a un corso 
+di laurea e che ogni corso abbia almeno uno studente.
+Valgono quindi i vincoli:
+\[
+Studente[Corso]\subseteq CorsoLaurea[Codice]
+\]
+\[
+CorsoLaurea[Codice]\subseteq Studente[Corso]
+\]
+Possiamo eliminare CorsoLaurea, poiché tutti i codici 
+dei corsi sono già presenti nella relazione Studente.
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Matricola} & \textbf{Corso}\\
+\hline
+M1 & Informatica\\
+M2 & Ingegneria\\
+M3 & Informatica\\
+\hline
+\end{tabular}
+\end{center}
+La relazione originaria può essere ricostruita mediante:
+\[
+CorsoLaurea=\pi_{Corso}(Studente)
+\]
+con l'opportuna ridenominazione dell'attributo.
+La proiezione elimina i duplicati e restituisce 
+l'insieme dei corsi di laurea.
+
+\subsubsection{Accorpamento per eliminare attributi inutili}
+Un attributo è inutile quando contiene informazioni 
+già rappresentate da un altro attributo oppure quando 
+assume sempre il valore NULL.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{../images/accorpamento_attributi.png}
+\end{figure}
+\noindent
+Consideriamo una relazione:
+\[
+R_1(\underline{K_1},A,B,\alpha)
+\]
+con il vincolo di tupla:
+\[
+\forall t\in R_1,\quad t[A]=t[B]
+\]
+Poiché gli attributi $A$ e $B$ assumono sempre lo 
+stesso valore, uno dei due è ridondante e può essere 
+eliminato.
+Otteniamo quindi:
+\[
+R_1(\underline{K_1},A,\alpha)
+\]
+Tutti i vincoli che coinvolgevano $B$ devono essere 
+riformulati utilizzando $A$.
+La relazione originaria può essere ricostruita 
+mediante una vista che duplica il valore di $A$ 
+in un nuovo attributo $B$.
+A differenza dei casi precedenti, si tratta di un 
+accorpamento di attributi e non di relazioni.\medskip\\
+\noindent
+\textcolor{verdeEsempio}{\textbf{Esempio. }}
+Consideriamo:
+\[
+Persona(\underline{CF},CodiceFiscale,Nome)
+\]
+con il vincolo:
+\[
+\forall t\in Persona,\quad
+t[CF]=t[CodiceFiscale]
+\]
+L'attributo CodiceFiscale è ridondante, poiché 
+contiene sempre lo stesso valore di CF.
+Possiamo quindi eliminarlo ottenendo:
+\[
+Persona(\underline{CF},Nome)
+\]
+Un altro caso di attributo inutile si verifica quando 
+un attributo assume sempre il valore NULL. Anche in 
+questo caso è possibile eliminarlo senza perdere 
+informazioni.
